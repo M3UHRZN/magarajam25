@@ -547,7 +547,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   obstacleLayer:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 0
   requireLineOfSight: 1
   minObjectMass: 0.1
   maxObjectMass: 50
@@ -630,7 +630,7 @@ MonoBehaviour:
   collectionRange: 2
   chipLayer:
     serializedVersion: 2
-    m_Bits: 2048
+    m_Bits: 0
   collectionEffect: {fileID: 0}
   collectionSound: {fileID: 0}
   collectedChips: []
@@ -5784,7 +5784,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1722693947
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5882,7 +5882,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!70 &1763718265
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

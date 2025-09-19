@@ -5,6 +5,7 @@ public class StartMenuController : MonoBehaviour
 {
     [Header("Menu Buttons")]
     public UnityEngine.UI.Button startButton;
+    public TMPro.TextMeshProUGUI startButtonText;
     public UnityEngine.UI.Button settingsButton;
     public UnityEngine.UI.Button exitButton;
     
@@ -17,6 +18,9 @@ public class StartMenuController : MonoBehaviour
     [Header("Settings Panel")]
     public SettingsPanel settingsPanel;
     
+    [Header("Play Panel")]
+    public GameObject playPanel; // Oyna paneli (kapalı başlasın)
+
     private void Start()
     {
         // Buton eventlerini bağla
@@ -40,6 +44,12 @@ public class StartMenuController : MonoBehaviour
         {
             settingsPanel.SetMusicLibrary(musicLibrary);
         }
+
+        // Start buton metnini "Oyna" yap
+        if (startButtonText != null)
+        {
+            startButtonText.text = "Oyna";
+        }
     }
     
     private void OnDestroy()
@@ -60,16 +70,10 @@ public class StartMenuController : MonoBehaviour
     /// </summary>
     public void StartGame()
     {
-        Debug.Log("Oyun başlatılıyor...");
-        
-        // Oyun sahnesine geç
-        if (!string.IsNullOrEmpty(gameSceneName))
+        Debug.Log("Oyna paneli açılıyor...");
+        if (playPanel != null)
         {
-            SceneManager.LoadScene(gameSceneName);
-        }
-        else
-        {
-            Debug.LogWarning("Game scene name boş! Lütfen StartMenuController'da gameSceneName'i ayarlayın.");
+            playPanel.SetActive(true);
         }
     }
     

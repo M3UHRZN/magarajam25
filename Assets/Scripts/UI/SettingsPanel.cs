@@ -16,6 +16,8 @@ public class SettingsPanel : MonoBehaviour
     public Button nextTrackButton;
     public TextMeshProUGUI currentTrackText;
     public TextMeshProUGUI musicStatusText;
+    public Sprite playIcon; // Start ikonunu temsil eder
+    public Sprite stopIcon; // Stop ikonunu temsil eder
     
     [Header("Settings")]
     public bool startHidden = true;
@@ -162,7 +164,20 @@ public class SettingsPanel : MonoBehaviour
             TextMeshProUGUI buttonText = musicToggleButton.GetComponentInChildren<TextMeshProUGUI>();
             if (buttonText != null)
             {
-                buttonText.text = musicLibrary.isPlaying ? "Durdur" : "Çal";
+                buttonText.text = musicLibrary.isPlaying ? " " : " ";
+            }
+
+            // Toggle button ikonunu güncelle
+            if (musicToggleButton.image != null)
+            {
+                if (musicLibrary.isPlaying && stopIcon != null)
+                {
+                    musicToggleButton.image.sprite = stopIcon;
+                }
+                else if (!musicLibrary.isPlaying && playIcon != null)
+                {
+                    musicToggleButton.image.sprite = playIcon;
+                }
             }
         }
     }

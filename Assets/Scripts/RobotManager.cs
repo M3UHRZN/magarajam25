@@ -190,21 +190,6 @@ public class RobotManager : MonoBehaviour
     /// </summary>
     public bool GetFocusModeActive() => focusModeActive;
     
-    /// <summary>
-    /// Deploy all collected robots (called by PlayerController E key)
-    /// </summary>
-    public void DeployRobots()
-    {
-        if (collectedRobots.Count > 0)
-        {
-            Debug.Log($"Deploying {collectedRobots.Count} robots via E key");
-            DeployAllRobots();
-        }
-        else
-        {
-            Debug.Log("No collected robots to deploy");
-        }
-    }
     
     /// <summary>
     /// Set focus mode state (called by PlayerController)

@@ -74,6 +74,13 @@ public class Robot : MonoBehaviour
     
     private void Awake()
     {
+        // Robot tag'ini otomatik ayarla
+        if (!gameObject.CompareTag("Robot"))
+        {
+            gameObject.tag = "Robot";
+            Debug.Log($"🤖 Robot {robotId} tag set to 'Robot'");
+        }
+        
         // Find components but don't setup physics yet
         rb = GetComponent<Rigidbody2D>();
         if (animator == null)

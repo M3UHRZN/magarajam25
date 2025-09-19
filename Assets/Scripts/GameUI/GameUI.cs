@@ -23,7 +23,7 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Color missingRobotColor = Color.gray;
     
     [Header("Chip Slots")]
-    [SerializeField] private ChipSlotUI[] chipSlotUIs = new ChipSlotUI[3];
+    [SerializeField] private ChipSlotData[] chipSlotUIs = new ChipSlotData[3];
     [SerializeField] private Color unlockedSlotColor = Color.white;
     [SerializeField] private Color lockedSlotColor = Color.gray;
     
@@ -363,7 +363,7 @@ public class GameUI : MonoBehaviour
 
 // Chip slot UI component
 [System.Serializable]
-public class ChipSlotUI
+public class ChipSlotData
 {
     [SerializeField] private Image slotBackground;
     [SerializeField] private Image chipIcon;

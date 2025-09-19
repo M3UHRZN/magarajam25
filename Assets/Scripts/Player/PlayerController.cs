@@ -39,7 +39,6 @@ public class PlayerController : MonoBehaviour
     private InputAction robotFocusAction;
     private InputAction robotGoAction;
     private InputAction robotBackAction;
-    private InputAction robotSpawnAction;
     private InputAction robotRespawnAction;
     private InputAction gunPushAction;
     private InputAction gunPullAction;
@@ -175,12 +174,11 @@ public class PlayerController : MonoBehaviour
         robotFocusAction = actionMap.FindAction("RobotFocus");
         robotGoAction = actionMap.FindAction("RobotGo");
         robotBackAction = actionMap.FindAction("RobotBack");
-        robotSpawnAction = actionMap.FindAction("RobotSpawn");
         robotRespawnAction = actionMap.FindAction("RobotRespawn");
         gunPushAction = actionMap.FindAction("GunPush");
         gunPullAction = actionMap.FindAction("GunPull");
         
-        Debug.Log($"🎮 Input actions found: Move:{moveAction != null}, Jump:{jumpAction != null}, RobotSpawn:{robotSpawnAction != null}, RobotRespawn:{robotRespawnAction != null}");
+        Debug.Log($"🎮 Input actions found: Move:{moveAction != null}, Jump:{jumpAction != null}, RobotRespawn:{robotRespawnAction != null}");
         
         // Setup callbacks
         if (jumpAction != null)
@@ -198,8 +196,6 @@ public class PlayerController : MonoBehaviour
         if (robotBackAction != null)
             robotBackAction.performed += OnRobotBackPressed;
             
-        if (robotSpawnAction != null)
-            robotSpawnAction.performed += OnRobotSpawnPressed;
             
         if (robotRespawnAction != null)
             robotRespawnAction.performed += OnRobotRespawnPressed;
@@ -218,7 +214,6 @@ public class PlayerController : MonoBehaviour
         robotFocusAction?.Enable();
         robotGoAction?.Enable();
         robotBackAction?.Enable();
-        robotSpawnAction?.Enable();
         robotRespawnAction?.Enable();
         gunPushAction?.Enable();
         gunPullAction?.Enable();
@@ -231,7 +226,6 @@ public class PlayerController : MonoBehaviour
         robotFocusAction?.Disable();
         robotGoAction?.Disable();
         robotBackAction?.Disable();
-        robotSpawnAction?.Disable();
         robotRespawnAction?.Disable();
         gunPushAction?.Disable();
         gunPullAction?.Disable();
@@ -294,7 +288,21 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            Debug.LogError("❌ RobotManager is NULL in OnRobotFocusPressed!");
+            // RobotManager'ı tekrar bulmaya çalış
+            robotManager = FindFirstObjectByType<RobotManager>();
+            if (robotManager == null)
+            {
+                Debug.LogError("❌ RobotManager is NULL in OnRobotFocusPressed! Make sure RobotManager exists in scene!");
+                return;
+            }
+            else
+            {
+                Debug.Log("✅ RobotManager found on retry!");
+                // Toggle focus mode
+                bool currentFocus = robotManager.GetFocusModeActive();
+                Debug.Log($"🎯 Focus mode toggle: {currentFocus} → {!currentFocus}");
+                robotManager.SetFocusMode(!currentFocus);
+            }
         }
         
         // Reset flag after a short delay - check if object still exists
@@ -346,21 +354,6 @@ public class PlayerController : MonoBehaviour
         }
     }
     
-    private void OnRobotSpawnPressed(InputAction.CallbackContext context)
-    {
-        Debug.Log("🎯 E KEY PRESSED! OnRobotSpawnPressed called!");
-        
-        if (robotManager != null)
-        {
-            Debug.Log("✅ RobotManager found, calling DeployRobots()");
-            robotManager.DeployRobots();
-            Debug.Log("Robot spawn (E key) pressed - deploying robots!");
-        }
-        else
-        {
-            Debug.LogError("❌ RobotManager is NULL!");
-        }
-    }
     
     private void OnRobotRespawnPressed(InputAction.CallbackContext context)
     {

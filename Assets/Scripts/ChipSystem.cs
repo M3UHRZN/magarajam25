@@ -1,4 +1,7 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using TMPro;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -219,53 +222,93 @@ public class ChipSystem : MonoBehaviour
     {
         switch (chip.chipType)
         {
-            case ChipType.Character:
-                ApplyCharacterChipEffects(chip, apply);
+            case ChipType.DoubleJump:
+                ApplyDoubleJumpEffect(chip, apply);
                 break;
-            case ChipType.Robot:
-                ApplyRobotChipEffects(chip, apply);
+            case ChipType.SpeedBoost:
+                ApplySpeedBoostEffect(chip, apply);
+                break;
+            case ChipType.HealthBoost:
+                ApplyHealthBoostEffect(chip, apply);
+                break;
+            case ChipType.RobotCount:
+                ApplyRobotCountEffect(chip, apply);
+                break;
+            case ChipType.PlatformActivation:
+                ApplyPlatformActivationEffect(chip, apply);
                 break;
         }
     }
     
-    private void ApplyCharacterChipEffects(ChipData chip, bool apply)
+    private void ApplyDoubleJumpEffect(ChipData chip, bool apply)
     {
         if (playerController == null) return;
         
-        switch (chip.abilityName)
+        if (apply)
         {
-            case "DoubleJump":
-                playerController.SetDoubleJumpAvailable(apply);
-                break;
-            case "SpeedBoost":
-                // Would modify player speed - implement as needed
-                break;
-            case "HighJump":
-                // Would modify jump force - implement as needed
-                break;
-            default:
-                Debug.Log($"Unknown character ability: {chip.abilityName}");
-                break;
+            playerController.SetDoubleJumpAvailable(chip.allowDoubleJump);
+            Debug.Log($"🔧 Double Jump chip applied! Force: {chip.doubleJumpForce}");
+        }
+        else
+        {
+            playerController.SetDoubleJumpAvailable(false);
+            Debug.Log($"🔧 Double Jump chip removed!");
         }
     }
     
-    private void ApplyRobotChipEffects(ChipData chip, bool apply)
+    private void ApplySpeedBoostEffect(ChipData chip, bool apply)
+    {
+        if (playerController == null) return;
+        
+        if (apply)
+        {
+            // Speed boost effect'i burada uygulanacak
+            Debug.Log($"🔧 Speed Boost chip applied! Multiplier: {chip.speedMultiplier}x");
+        }
+        else
+        {
+            Debug.Log($"🔧 Speed Boost chip removed!");
+        }
+    }
+    
+    private void ApplyHealthBoostEffect(ChipData chip, bool apply)
+    {
+        if (apply)
+        {
+            // Health boost effect'i burada uygulanacak
+            Debug.Log($"🔧 Health Boost chip applied! Increase: +{chip.healthIncrease}");
+        }
+        else
+        {
+            Debug.Log($"🔧 Health Boost chip removed!");
+        }
+    }
+    
+    private void ApplyRobotCountEffect(ChipData chip, bool apply)
     {
         if (robotManager == null) return;
         
-        // Robot chip effects are handled when robots execute abilities
-        // This just validates they can use the ability
-        
-        switch (chip.abilityName)
+        if (apply)
         {
-            case "Wind":
-            case "Electric":
-            case "Shield":
-                // These are executed on-demand by robots
-                break;
-            default:
-                Debug.Log($"Unknown robot ability: {chip.abilityName}");
-                break;
+            // Robot count effect'i burada uygulanacak
+            Debug.Log($"🔧 Robot Count chip applied! Additional: +{chip.additionalRobotCount}");
+        }
+        else
+        {
+            Debug.Log($"🔧 Robot Count chip removed!");
+        }
+    }
+    
+    private void ApplyPlatformActivationEffect(ChipData chip, bool apply)
+    {
+        if (apply)
+        {
+            // Platform activation effect'i burada uygulanacak
+            Debug.Log($"🔧 Platform Activation chip applied! Range: {chip.platformActivationRange}m");
+        }
+        else
+        {
+            Debug.Log($"🔧 Platform Activation chip removed!");
         }
     }
     
@@ -278,50 +321,27 @@ public class ChipSystem : MonoBehaviour
     /// </summary>
     public bool HasDoubleJumpAbility()
     {
-        return HasCharacterAbility("DoubleJump");
+        return HasChipType(ChipType.DoubleJump);
     }
     
     /// <summary>
-    /// Check if player has a specific character ability
+    /// Check if player has a specific chip type
     /// </summary>
-    public bool HasCharacterAbility(string abilityName)
+    public bool HasChipType(ChipType chipType)
     {
         return chipSlots.Any(slot => 
             slot.equippedChip != null && 
-            slot.equippedChip.chipType == ChipType.Character && 
-            slot.equippedChip.abilityName == abilityName);
+            slot.equippedChip.chipType == chipType);
     }
     
     /// <summary>
-    /// Check if robots have a specific ability
+    /// Get all equipped chip types
     /// </summary>
-    public bool HasRobotAbility(string abilityName)
-    {
-        return chipSlots.Any(slot => 
-            slot.equippedChip != null && 
-            slot.equippedChip.chipType == ChipType.Robot && 
-            slot.equippedChip.abilityName == abilityName);
-    }
-    
-    /// <summary>
-    /// Get all equipped character abilities
-    /// </summary>
-    public List<string> GetEquippedCharacterAbilities()
+    public List<ChipType> GetEquippedChipTypes()
     {
         return chipSlots
-            .Where(slot => slot.equippedChip != null && slot.equippedChip.chipType == ChipType.Character)
-            .Select(slot => slot.equippedChip.abilityName)
-            .ToList();
-    }
-    
-    /// <summary>
-    /// Get all equipped robot abilities
-    /// </summary>
-    public List<string> GetEquippedRobotAbilities()
-    {
-        return chipSlots
-            .Where(slot => slot.equippedChip != null && slot.equippedChip.chipType == ChipType.Robot)
-            .Select(slot => slot.equippedChip.abilityName)
+            .Where(slot => slot.equippedChip != null)
+            .Select(slot => slot.equippedChip.chipType)
             .ToList();
     }
     
@@ -331,32 +351,31 @@ public class ChipSystem : MonoBehaviour
     
     private void CreateDefaultChips()
     {
-        // Character Chips
-        availableChips.Add(CreateChip("Double Jump", "DoubleJump", ChipType.Character, 2, 
+        // Double Jump Chip
+        availableChips.Add(CreateChip("Double Jump", ChipType.DoubleJump, 2, 
             "Allows the player to jump twice in the air."));
         
-        availableChips.Add(CreateChip("Speed Boost", "SpeedBoost", ChipType.Character, 4, 
+        // Speed Boost Chip
+        availableChips.Add(CreateChip("Speed Boost", ChipType.SpeedBoost, 4, 
             "Increases player movement speed."));
         
-        availableChips.Add(CreateChip("High Jump", "HighJump", ChipType.Character, 6, 
-            "Increases player jump height."));
+        // Health Boost Chip
+        availableChips.Add(CreateChip("Health Boost", ChipType.HealthBoost, 3, 
+            "Increases player health."));
         
-        // Robot Chips
-        availableChips.Add(CreateChip("Wind Generator", "Wind", ChipType.Robot, 2, 
-            "Robots can create wind currents to move objects."));
+        // Robot Count Chip
+        availableChips.Add(CreateChip("Extra Robot", ChipType.RobotCount, 2, 
+            "Allows collecting one additional robot."));
         
-        availableChips.Add(CreateChip("Electric Circuit", "Electric", ChipType.Robot, 4, 
-            "Robots can activate electrical devices."));
-        
-        availableChips.Add(CreateChip("Energy Shield", "Shield", ChipType.Robot, 6, 
-            "Robots can create protective barriers."));
+        // Platform Activation Chip
+        availableChips.Add(CreateChip("Remote Platform", ChipType.PlatformActivation, 4, 
+            "Allows activating platforms from a distance."));
     }
     
-    private ChipData CreateChip(string name, string ability, ChipType type, int requiredRobots, string description)
+    private ChipData CreateChip(string name, ChipType type, int requiredRobots, string description)
     {
         ChipData chip = ScriptableObject.CreateInstance<ChipData>();
         chip.chipName = name;
-        chip.abilityName = ability;
         chip.chipType = type;
         chip.requiredRobots = requiredRobots;
         chip.description = description;
@@ -398,6 +417,39 @@ public class ChipSystem : MonoBehaviour
     public int GetCurrentRobotCount() => currentRobotCount;
     
     /// <summary>
+    /// Chip topla
+    /// </summary>
+    public bool CollectChip(ChipData chipData)
+    {
+        if (chipData == null)
+        {
+            Debug.LogWarning("Cannot collect null chip!");
+            return false;
+        }
+        
+        // Chip zaten var mı kontrol et
+        if (availableChips.Contains(chipData))
+        {
+            Debug.LogWarning($"Chip already collected: {chipData.chipName}");
+            return false;
+        }
+        
+        // Robot sayısı yeterli mi kontrol et
+        if (currentRobotCount < chipData.requiredRobots)
+        {
+            Debug.LogWarning($"Not enough robots to collect chip: {chipData.chipName} (Required: {chipData.requiredRobots}, Current: {currentRobotCount})");
+            return false;
+        }
+        
+        // Chip'i ekle
+        availableChips.Add(chipData);
+        chipData.UnlockChip();
+        
+        Debug.Log($"🔧 Chip collected: {chipData.chipName}");
+        return true;
+    }
+    
+    /// <summary>
     /// Get chip slots for UI display
     /// </summary>
     public ChipSlot[] GetChipSlots() => chipSlots;
@@ -413,27 +465,3 @@ public class ChipSlot
     public ChipData equippedChip = null;
 }
 
-// Chip data ScriptableObject
-[CreateAssetMenu(fileName = "New Chip", menuName = "Puzzle Platformer/Chip Data")]
-public class ChipData : ScriptableObject
-{
-    [Header("Basic Info")]
-    public string chipName;
-    public string description;
-    public Sprite icon;
-    
-    [Header("Functionality")]
-    public ChipType chipType;
-    public string abilityName;
-    public int requiredRobots = 1;
-    
-    [Header("Visual")]
-    public Color chipColor = Color.white;
-}
-
-// Chip types
-public enum ChipType
-{
-    Character,  // Affects the player
-    Robot       // Affects robots
-}

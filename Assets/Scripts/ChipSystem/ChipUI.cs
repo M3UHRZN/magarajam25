@@ -1,0 +1,251 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEngine.EventSystems;
+
+/// <summary>
+/// Sürüklenebilir chip UI component'i
+/// </summary>
+public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    [Header("UI References")]
+    [SerializeField] private Image chipIconImage;
+    [SerializeField] private TextMeshProUGUI chipNameText;
+    [SerializeField] private Image backgroundImage;
+    
+    [Header("Drag Settings")]
+    [SerializeField] private float dragScale = 1.2f;
+    [SerializeField] private Canvas dragCanvas;
+    
+    // Chip verisi
+    private ChipData chipData;
+    private Transform originalParent;
+    private Vector3 originalPosition;
+    private Vector3 originalScale;
+    private CanvasGroup canvasGroup;
+    private bool isDragging = false;
+    
+    // Events
+    public System.Action<ChipUI> OnChipDragStarted;
+    public System.Action<ChipUI> OnChipDragEnded;
+    
+    #region Unity Lifecycle
+    
+    private void Awake()
+    {
+        // UI referanslarını otomatik bul
+        if (chipIconImage == null)
+            chipIconImage = transform.Find("Icon")?.GetComponent<Image>();
+        
+        if (chipNameText == null)
+            chipNameText = GetComponentInChildren<TextMeshProUGUI>();
+        
+        if (backgroundImage == null)
+            backgroundImage = GetComponent<Image>();
+        
+        if (dragCanvas == null)
+            dragCanvas = GetComponentInParent<Canvas>();
+        
+        // CanvasGroup ekle (drag sırasında transparency için)
+        canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
+    }
+    
+    #endregion
+    
+    #region Drag & Drop
+    
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        if (chipData == null) return;
+        
+        isDragging = true;
+        
+        // Orijinal pozisyonu kaydet
+        originalParent = transform.parent;
+        originalPosition = transform.localPosition;
+        originalScale = transform.localScale;
+        
+        // Drag ayarları
+        transform.SetParent(dragCanvas.transform);
+        transform.localScale = Vector3.one * dragScale;
+        canvasGroup.alpha = 0.8f;
+        canvasGroup.blocksRaycasts = false;
+        
+        OnChipDragStarted?.Invoke(this);
+        
+        Debug.Log($"🔧 Started dragging chip: {chipData.chipName}");
+    }
+    
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!isDragging) return;
+        
+        // Mouse pozisyonunu takip et
+        transform.position = eventData.position;
+    }
+    
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!isDragging) return;
+        
+        isDragging = false;
+        
+        // Drag ayarlarını sıfırla
+        canvasGroup.alpha = 1f;
+        canvasGroup.blocksRaycasts = true;
+        transform.localScale = originalScale;
+        
+        // Drop target kontrolü
+        GameObject dropTarget = eventData.pointerCurrentRaycast.gameObject;
+        
+        if (dropTarget != null)
+        {
+            // Chip slot'a mı bırakıldı?
+            ChipSlotUI chipSlot = dropTarget.GetComponent<ChipSlotUI>();
+            if (chipSlot != null)
+            {
+                // Chip'i slot'a yerleştir
+                PlaceChipInSlot(chipSlot);
+                return;
+            }
+        }
+        
+        // Geçerli bir drop target yoksa orijinal pozisyona dön
+        ReturnToOriginalPosition();
+        
+        OnChipDragEnded?.Invoke(this);
+        
+        Debug.Log($"🔧 Ended dragging chip: {chipData.chipName}");
+    }
+    
+    #endregion
+    
+    #region Chip Management
+    
+    /// <summary>
+    /// Chip verisini ayarla
+    /// </summary>
+    public void SetChipData(ChipData data)
+    {
+        chipData = data;
+        UpdateChipVisuals();
+    }
+    
+    /// <summary>
+    /// Chip verisini al
+    /// </summary>
+    public ChipData GetChipData()
+    {
+        return chipData;
+    }
+    
+    /// <summary>
+    /// Chip'i slot'a yerleştir
+    /// </summary>
+    private void PlaceChipInSlot(ChipSlotUI chipSlot)
+    {
+        if (chipSlot == null || chipData == null) return;
+        
+        // Chip'i slot'a yerleştir
+        chipSlot.PlaceChip(chipData);
+        
+        // Envanterden chip'i kaldır
+        RemoveFromInventory();
+        
+        // Bu UI'yi yok et (artık slot'ta)
+        Destroy(gameObject);
+        
+        Debug.Log($"🔧 Chip placed in slot: {chipData.chipName}");
+    }
+    
+    /// <summary>
+    /// Chip'i envanterden kaldır
+    /// </summary>
+    private void RemoveFromInventory()
+    {
+        ChipCollector chipCollector = FindFirstObjectByType<ChipCollector>();
+        if (chipCollector != null)
+        {
+            chipCollector.RemoveChipFromInventory(chipData);
+        }
+    }
+    
+    /// <summary>
+    /// Orijinal pozisyona dön
+    /// </summary>
+    public void ReturnToOriginalPosition()
+    {
+        transform.SetParent(originalParent);
+        transform.localPosition = originalPosition;
+        transform.localScale = originalScale;
+    }
+    
+    #endregion
+    
+    #region Visual Updates
+    
+    private void UpdateChipVisuals()
+    {
+        if (chipData == null) return;
+        
+        // Chip icon'unu güncelle
+        if (chipIconImage != null)
+        {
+            chipIconImage.sprite = chipData.GetChipIcon();
+        }
+        
+        // Chip adını güncelle
+        if (chipNameText != null)
+        {
+            chipNameText.text = chipData.chipName;
+        }
+        
+        // Background rengini chip türüne göre ayarla
+        if (backgroundImage != null)
+        {
+            backgroundImage.color = GetChipTypeColor(chipData.chipType);
+        }
+    }
+    
+    private Color GetChipTypeColor(ChipType chipType)
+    {
+        switch (chipType)
+        {
+            case ChipType.DoubleJump:
+                return Color.blue;
+            case ChipType.SpeedBoost:
+                return Color.red;
+            case ChipType.HealthBoost:
+                return Color.green;
+            case ChipType.RobotCount:
+                return Color.yellow;
+            case ChipType.PlatformActivation:
+                return Color.magenta;
+            default:
+                return Color.white;
+        }
+    }
+    
+    #endregion
+    
+    #region Public Interface
+    
+    /// <summary>
+    /// Chip aktif mi?
+    /// </summary>
+    public bool IsActive => chipData != null;
+    
+    /// <summary>
+    /// Chip türü
+    /// </summary>
+    public ChipType ChipType => chipData?.chipType ?? ChipType.DoubleJump;
+    
+    /// <summary>
+    /// Sürükleniyor mu?
+    /// </summary>
+    public bool IsDragging => isDragging;
+    
+    #endregion
+}

@@ -2,136 +2,125 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Main player controller for the 2D puzzle-platformer.
-/// Handles movement, states, animations, and coordination with robot systems.
-/// 
-/// Features:
-/// - State machine-based player states (Idle, Run, Jump, Fall, Robot controls)
-/// - Smooth movement with acceleration/deceleration
-/// - Jump physics with variable height
-/// - Integration with Robot and Gun systems
-/// - Chip-based abilities support
+/// Player character controller for 2D puzzle-platformer.
+/// Handles movement, jumping, state management, and input delegation to other systems.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement Settings")]
-    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float moveSpeed = 8f;
     [SerializeField] private float acceleration = 50f;
     [SerializeField] private float deceleration = 50f;
-    [SerializeField] private float airControl = 0.3f;
+    [SerializeField] private float airControl = 0.7f;
     
     [Header("Jump Settings")]
-    [SerializeField] private float jumpForce = 12f;
-    [SerializeField] private float gravity = 2f;
-    [SerializeField] private float fallGravity = 2.5f;
-    [SerializeField] private float jumpCutHeight = 0.5f;
+    [SerializeField] private float jumpForce = 15f;
+    [SerializeField] private float fallMultiplier = 2.5f;
+    [SerializeField] private float lowJumpMultiplier = 2f;
     
     [Header("Ground Detection")]
-    [SerializeField] private Transform groundCheck;
-    [SerializeField] private LayerMask groundLayer = 1;
+    [SerializeField] private Transform groundCheckPoint;
+    [SerializeField] private LayerMask groundLayerMask = 1;
     [SerializeField] private float groundCheckRadius = 0.2f;
     
-    [Header("Animation")]
+    [Header("Components")]
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer spriteRenderer;
     
-    [Header("Component References")]
-    [SerializeField] private RobotManager robotManager;
-    [SerializeField] private GunController gunController;
-    [SerializeField] private ChipSystem chipSystem;
+    // Components
+    private Rigidbody2D rb;
+    private Collider2D col;
     
-    // Input System
+    // Input
     private PlayerInput playerInput;
     private InputAction moveAction;
     private InputAction jumpAction;
     private InputAction robotFocusAction;
     private InputAction robotGoAction;
     private InputAction robotBackAction;
+    private InputAction robotSpawnAction;
     private InputAction gunPushAction;
     private InputAction gunPullAction;
     
     // Movement
-    private Rigidbody2D rb;
     private Vector2 moveInput;
-    private float currentSpeed;
     private bool facingRight = true;
     
     // Jump
     private bool isGrounded;
     private bool jumpPressed;
     private bool jumpHeld;
-    private bool canDoubleJump;
-    private bool hasUsedDoubleJump;
+    private bool doubleJumpAvailable;
+    private bool canDoubleJump = false;
     
-    // State Management
+    // States
     public enum PlayerState
     {
         Idle,
         Run,
         Jump,
         Fall,
-        RobotGo,     // Pointing forward for robots
-        RobotBack,   // Calling robots back
-        ShootGun     // Gun animation state
+        RobotGo,
+        RobotBack,
+        ShootGun
     }
     
-    [Header("State Info")]
     [SerializeField] private PlayerState currentState = PlayerState.Idle;
-    [SerializeField] private float stateTimer;
     
-    // Animation Hash IDs (for performance)
-    private static readonly int IdleHash = Animator.StringToHash("Idle");
-    private static readonly int RunHash = Animator.StringToHash("Run");
-    private static readonly int JumpHash = Animator.StringToHash("Jump");
-    private static readonly int FallHash = Animator.StringToHash("Fall");
-    private static readonly int RobotGoHash = Animator.StringToHash("RobotGo");
-    private static readonly int RobotBackHash = Animator.StringToHash("RobotBack");
-    private static readonly int ShootGunHash = Animator.StringToHash("ShootGun");
+    // External systems
+    private RobotManager robotManager;
+    private GunController gunController;
+    private ChipSystem chipSystem;
     
-    // Events for other systems
+    // Events
     public System.Action<PlayerState> OnStateChanged;
-    public System.Action<bool> OnGroundedChanged;
-    public System.Action<Vector2> OnMoveInput;
     
     #region Unity Lifecycle
     
     private void Awake()
     {
-        // Get required components
+        // Get components
         rb = GetComponent<Rigidbody2D>();
+        col = GetComponent<Collider2D>();
         playerInput = GetComponent<PlayerInput>();
         
-        // Setup physics
-        rb.gravityScale = gravity;
-        rb.freezeRotation = true;
+        // Auto-assign if not set
+        if (animator == null) animator = GetComponent<Animator>();
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         
-        // Get input actions
-        SetupInputActions();
+        // Setup ground check if not assigned
+        if (groundCheckPoint == null)
+        {
+            GameObject groundCheck = new GameObject("GroundCheck");
+            groundCheck.transform.SetParent(transform);
+            groundCheck.transform.localPosition = new Vector3(0, -col.bounds.extents.y, 0);
+            groundCheckPoint = groundCheck.transform;
+        }
         
-        // Find components if not assigned
-        FindComponents();
+        // Find external systems
+        robotManager = FindFirstObjectByType<RobotManager>();
+        gunController = FindFirstObjectByType<GunController>();
+        chipSystem = FindFirstObjectByType<ChipSystem>();
     }
     
     private void Start()
     {
-        ChangeState(PlayerState.Idle);
+        SetupInputActions();
     }
     
     private void Update()
     {
         HandleInput();
         CheckGrounded();
+        UpdateMovement();
         UpdateState();
-        HandleAnimations();
-        
-        stateTimer += Time.deltaTime;
     }
     
     private void FixedUpdate()
     {
-        HandleMovement();
-        HandleJump();
+        ApplyMovement();
+        ApplyJumpPhysics();
     }
     
     private void OnEnable()
@@ -150,30 +139,50 @@ public class PlayerController : MonoBehaviour
     
     private void SetupInputActions()
     {
-        if (playerInput == null) return;
+        Debug.Log($"🔧 Setting up input actions. PlayerInput: {playerInput != null}");
         
-        moveAction = playerInput.actions["Move"];
-        jumpAction = playerInput.actions["Jump"];
-        robotFocusAction = playerInput.actions["RobotFocus"];
-        robotGoAction = playerInput.actions["RobotGo"];
-        robotBackAction = playerInput.actions["RobotBack"];
-        gunPushAction = playerInput.actions["GunPush"];
-        gunPullAction = playerInput.actions["GunPull"];
-    }
-    
-    private void EnableInputActions()
-    {
+        if (playerInput == null) 
+        {
+            Debug.LogError("❌ PlayerInput component is NULL! Please add PlayerInput component to Player GameObject!");
+            return;
+        }
+        
+        var actionMap = playerInput.actions.FindActionMap("Player");
+        if (actionMap == null) 
+        {
+            Debug.LogError("❌ Player action map not found!");
+            return;
+        }
+        
+        moveAction = actionMap.FindAction("Move");
+        jumpAction = actionMap.FindAction("Jump");
+        robotFocusAction = actionMap.FindAction("RobotFocus");
+        robotGoAction = actionMap.FindAction("RobotGo");
+        robotBackAction = actionMap.FindAction("RobotBack");
+        robotSpawnAction = actionMap.FindAction("RobotSpawn");
+        gunPushAction = actionMap.FindAction("GunPush");
+        gunPullAction = actionMap.FindAction("GunPull");
+        
+        Debug.Log($"🎮 Input actions found: Move:{moveAction != null}, Jump:{jumpAction != null}, RobotSpawn:{robotSpawnAction != null}");
+        
+        // Setup callbacks
         if (jumpAction != null)
         {
             jumpAction.performed += OnJumpPressed;
             jumpAction.canceled += OnJumpReleased;
         }
         
+        if (robotFocusAction != null)
+            robotFocusAction.performed += OnRobotFocusPressed;
+            
         if (robotGoAction != null)
             robotGoAction.performed += OnRobotGoPressed;
             
         if (robotBackAction != null)
             robotBackAction.performed += OnRobotBackPressed;
+            
+        if (robotSpawnAction != null)
+            robotSpawnAction.performed += OnRobotSpawnPressed;
             
         if (gunPushAction != null)
             gunPushAction.performed += OnGunPushPressed;
@@ -182,55 +191,28 @@ public class PlayerController : MonoBehaviour
             gunPullAction.performed += OnGunPullPressed;
     }
     
-    private void DisableInputActions()
+    private void EnableInputActions()
     {
-        if (jumpAction != null)
-        {
-            jumpAction.performed -= OnJumpPressed;
-            jumpAction.canceled -= OnJumpReleased;
-        }
-        
-        if (robotGoAction != null)
-            robotGoAction.performed -= OnRobotGoPressed;
-            
-        if (robotBackAction != null)
-            robotBackAction.performed -= OnRobotBackPressed;
-            
-        if (gunPushAction != null)
-            gunPushAction.performed -= OnGunPushPressed;
-            
-        if (gunPullAction != null)
-            gunPullAction.performed -= OnGunPullPressed;
+        moveAction?.Enable();
+        jumpAction?.Enable();
+        robotFocusAction?.Enable();
+        robotGoAction?.Enable();
+        robotBackAction?.Enable();
+        robotSpawnAction?.Enable();
+        gunPushAction?.Enable();
+        gunPullAction?.Enable();
     }
     
-    private void FindComponents()
+    private void DisableInputActions()
     {
-        // Find Animator if not assigned
-        if (animator == null)
-            animator = GetComponentInChildren<Animator>();
-            
-        // Find SpriteRenderer if not assigned
-        if (spriteRenderer == null)
-            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-            
-        // Find or create ground check
-        if (groundCheck == null)
-        {
-            GameObject groundCheckObj = new GameObject("GroundCheck");
-            groundCheckObj.transform.SetParent(transform);
-            groundCheckObj.transform.localPosition = new Vector3(0, -0.5f, 0);
-            groundCheck = groundCheckObj.transform;
-        }
-        
-        // Find other systems
-        if (robotManager == null)
-            robotManager = FindFirstObjectByType<RobotManager>();
-            
-        if (gunController == null)
-            gunController = GetComponent<GunController>();
-            
-        if (chipSystem == null)
-            chipSystem = FindFirstObjectByType<ChipSystem>();
+        moveAction?.Disable();
+        jumpAction?.Disable();
+        robotFocusAction?.Disable();
+        robotGoAction?.Disable();
+        robotBackAction?.Disable();
+        robotSpawnAction?.Disable();
+        gunPushAction?.Disable();
+        gunPullAction?.Disable();
     }
     
     #endregion
@@ -243,25 +225,13 @@ public class PlayerController : MonoBehaviour
         if (moveAction != null)
         {
             moveInput = moveAction.ReadValue<Vector2>();
-            OnMoveInput?.Invoke(moveInput);
         }
         
         // Jump input
-        jumpHeld = jumpAction?.IsPressed() ?? false;
-        
-        // Robot focus mode
-        if (robotFocusAction?.IsPressed() ?? false)
-        {
-            if (robotManager != null)
-                robotManager.SetFocusMode(true);
-        }
-        else
-        {
-            if (robotManager != null)
-                robotManager.SetFocusMode(false);
-        }
+        jumpHeld = jumpAction != null && jumpAction.IsPressed();
     }
     
+    // Input callbacks
     private void OnJumpPressed(InputAction.CallbackContext context)
     {
         jumpPressed = true;
@@ -269,24 +239,58 @@ public class PlayerController : MonoBehaviour
     
     private void OnJumpReleased(InputAction.CallbackContext context)
     {
-        jumpPressed = false;
+        jumpHeld = false;
+    }
+    
+    private void OnRobotFocusPressed(InputAction.CallbackContext context)
+    {
+        if (robotManager != null)
+        {
+            // Toggle focus mode
+            bool currentFocus = robotManager.GetFocusModeActive();
+            robotManager.SetFocusMode(!currentFocus);
+        }
     }
     
     private void OnRobotGoPressed(InputAction.CallbackContext context)
     {
-        if (robotManager != null && robotManager.HasRobots())
+        if (robotManager != null)
         {
-            ChangeState(PlayerState.RobotGo);
             robotManager.SendRobotsForward();
+            SetState(PlayerState.RobotGo);
         }
     }
     
     private void OnRobotBackPressed(InputAction.CallbackContext context)
     {
-        if (robotManager != null && robotManager.HasRobots())
+        if (robotManager != null)
         {
-            ChangeState(PlayerState.RobotBack);
-            robotManager.CallRobotsBack();
+            // Check if robots are deployed
+            if (robotManager.GetDeployedRobotCount() > 0)
+            {
+                robotManager.RecallAllRobots();
+            }
+            else
+            {
+                robotManager.CallRobotsBack();
+            }
+            SetState(PlayerState.RobotBack);
+        }
+    }
+    
+    private void OnRobotSpawnPressed(InputAction.CallbackContext context)
+    {
+        Debug.Log("🎯 E KEY PRESSED! OnRobotSpawnPressed called!");
+        
+        if (robotManager != null)
+        {
+            Debug.Log("✅ RobotManager found, calling DeployRobots()");
+            robotManager.DeployRobots();
+            Debug.Log("Robot spawn (E key) pressed - deploying robots!");
+        }
+        else
+        {
+            Debug.LogError("❌ RobotManager is NULL!");
         }
     }
     
@@ -294,8 +298,8 @@ public class PlayerController : MonoBehaviour
     {
         if (gunController != null)
         {
-            ChangeState(PlayerState.ShootGun);
             gunController.FirePush();
+            SetState(PlayerState.ShootGun);
         }
     }
     
@@ -303,92 +307,129 @@ public class PlayerController : MonoBehaviour
     {
         if (gunController != null)
         {
-            ChangeState(PlayerState.ShootGun);
             gunController.FirePull();
+            SetState(PlayerState.ShootGun);
         }
     }
     
     #endregion
     
-    #region Movement & Physics
+    #region Movement
     
-    private void HandleMovement()
+    private void UpdateMovement()
+    {
+        // Handle facing direction
+        if (moveInput.x > 0 && !facingRight)
+        {
+            FlipCharacter();
+        }
+        else if (moveInput.x < 0 && facingRight)
+        {
+            FlipCharacter();
+        }
+    }
+    
+    private void ApplyMovement()
     {
         float targetSpeed = moveInput.x * moveSpeed;
-        float speedDiff = targetSpeed - currentSpeed;
+        float currentSpeed = rb.linearVelocity.x;
         
-        // Determine acceleration/deceleration rate
-        float accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? acceleration : deceleration;
+        float speedDifference = targetSpeed - currentSpeed;
+        float accelerationRate = (Mathf.Abs(targetSpeed) > 0.01f) ? acceleration : deceleration;
         
-        // Apply air control if not grounded
+        // Reduce air control
         if (!isGrounded)
-            accelRate *= airControl;
+        {
+            accelerationRate *= airControl;
+        }
         
-        // Calculate movement
-        float movement = speedDiff * accelRate * Time.fixedDeltaTime;
-        currentSpeed += movement;
+        float movement = speedDifference * accelerationRate;
         
-        // Apply movement
-        rb.linearVelocity = new Vector2(currentSpeed, rb.linearVelocity.y);
-        
-        // Handle sprite flipping
-        if (moveInput.x > 0 && !facingRight)
-            Flip();
-        else if (moveInput.x < 0 && facingRight)
-            Flip();
+        rb.AddForce(movement * Vector2.right, ForceMode2D.Force);
     }
     
-    private void HandleJump()
+    private void FlipCharacter()
     {
-        // Regular jump
-        if (jumpPressed && isGrounded)
-        {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            jumpPressed = false;
-            hasUsedDoubleJump = false;
-        }
-        // Double jump (if available)
-        else if (jumpPressed && !isGrounded && canDoubleJump && !hasUsedDoubleJump)
-        {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            jumpPressed = false;
-            hasUsedDoubleJump = true;
-        }
+        facingRight = !facingRight;
         
-        // Variable jump height
-        if (!jumpHeld && rb.linearVelocity.y > jumpCutHeight)
+        if (spriteRenderer != null)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpCutHeight);
+            spriteRenderer.flipX = !facingRight;
         }
-        
-        // Adjust gravity for falling
-        rb.gravityScale = rb.linearVelocity.y < 0 ? fallGravity : gravity;
-        
-        // Reset jump input
-        jumpPressed = false;
+        else
+        {
+            // Fallback: flip transform
+            Vector3 scale = transform.localScale;
+            scale.x *= -1;
+            transform.localScale = scale;
+        }
     }
+    
+    #endregion
+    
+    #region Jump
     
     private void CheckGrounded()
     {
         bool wasGrounded = isGrounded;
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        isGrounded = Physics2D.OverlapCircle(groundCheckPoint.position, groundCheckRadius, groundLayerMask);
         
-        if (isGrounded && !wasGrounded)
+        // Reset double jump when landing
+        if (!wasGrounded && isGrounded)
         {
-            hasUsedDoubleJump = false;
-            OnGroundedChanged?.Invoke(true);
-        }
-        else if (!isGrounded && wasGrounded)
-        {
-            OnGroundedChanged?.Invoke(false);
+            doubleJumpAvailable = canDoubleJump;
         }
     }
     
-    private void Flip()
+    private void ApplyJumpPhysics()
     {
-        facingRight = !facingRight;
-        if (spriteRenderer != null)
-            spriteRenderer.flipX = !facingRight;
+        // Handle jump input
+        if (jumpPressed)
+        {
+            jumpPressed = false;
+            
+            if (isGrounded)
+            {
+                // Normal jump
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
+                rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+            }
+            else if (doubleJumpAvailable && canDoubleJump)
+            {
+                // Double jump
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
+                rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+                doubleJumpAvailable = false;
+                
+                Debug.Log("Double jump activated!");
+            }
+        }
+        
+        // Improve jump feel
+        if (rb.linearVelocity.y < 0)
+        {
+            // Falling - apply extra gravity
+            rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * Time.fixedDeltaTime;
+        }
+        else if (rb.linearVelocity.y > 0 && !jumpHeld)
+        {
+            // Low jump - apply extra gravity when not holding jump
+            rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (lowJumpMultiplier - 1) * Time.fixedDeltaTime;
+        }
+    }
+    
+    /// <summary>
+    /// Enable/disable double jump ability (called by ChipSystem)
+    /// </summary>
+    public void SetDoubleJumpAvailable(bool available)
+    {
+        canDoubleJump = available;
+        if (available && isGrounded)
+        {
+            doubleJumpAvailable = true;
+        }
+        
+        Debug.Log($"Double jump ability: {(available ? "Enabled" : "Disabled")}");
     }
     
     #endregion
@@ -397,214 +438,70 @@ public class PlayerController : MonoBehaviour
     
     private void UpdateState()
     {
-        // Update double jump availability based on robots
-        if (chipSystem != null)
-            canDoubleJump = chipSystem.HasDoubleJumpAbility();
+        PlayerState newState = DetermineState();
         
-        // Automatic state transitions based on movement
-        switch (currentState)
+        if (newState != currentState)
         {
-            case PlayerState.Idle:
-                if (!isGrounded)
-                    ChangeState(rb.linearVelocity.y > 0 ? PlayerState.Jump : PlayerState.Fall);
-                else if (Mathf.Abs(moveInput.x) > 0.1f)
-                    ChangeState(PlayerState.Run);
-                break;
-                
-            case PlayerState.Run:
-                if (!isGrounded)
-                    ChangeState(rb.linearVelocity.y > 0 ? PlayerState.Jump : PlayerState.Fall);
-                else if (Mathf.Abs(moveInput.x) < 0.1f)
-                    ChangeState(PlayerState.Idle);
-                break;
-                
-            case PlayerState.Jump:
-                if (rb.linearVelocity.y <= 0)
-                    ChangeState(PlayerState.Fall);
-                break;
-                
-            case PlayerState.Fall:
-                if (isGrounded)
-                {
-                    if (Mathf.Abs(moveInput.x) > 0.1f)
-                        ChangeState(PlayerState.Run);
-                    else
-                        ChangeState(PlayerState.Idle);
-                }
-                break;
-                
-            case PlayerState.RobotGo:
-            case PlayerState.RobotBack:
-                // Return to movement state after animation
-                if (stateTimer > 0.5f) // Animation duration
-                {
-                    if (!isGrounded)
-                        ChangeState(rb.linearVelocity.y > 0 ? PlayerState.Jump : PlayerState.Fall);
-                    else if (Mathf.Abs(moveInput.x) > 0.1f)
-                        ChangeState(PlayerState.Run);
-                    else
-                        ChangeState(PlayerState.Idle);
-                }
-                break;
-                
-            case PlayerState.ShootGun:
-                // Return to movement state after gun animation
-                if (stateTimer > 0.3f) // Gun animation duration
-                {
-                    if (!isGrounded)
-                        ChangeState(rb.linearVelocity.y > 0 ? PlayerState.Jump : PlayerState.Fall);
-                    else if (Mathf.Abs(moveInput.x) > 0.1f)
-                        ChangeState(PlayerState.Run);
-                    else
-                        ChangeState(PlayerState.Idle);
-                }
-                break;
+            SetState(newState);
         }
     }
     
-    public void ChangeState(PlayerState newState)
+    private PlayerState DetermineState()
     {
-        if (currentState == newState) return;
+        // Priority states (don't auto-change these)
+        if (currentState == PlayerState.RobotGo || 
+            currentState == PlayerState.RobotBack || 
+            currentState == PlayerState.ShootGun)
+        {
+            // Auto-transition back to movement states after a brief moment
+            return PlayerState.Idle; // This will be overridden by movement/jump checks below
+        }
         
-        // Exit current state
-        OnExitState(currentState);
+        // Jump/Fall states
+        if (!isGrounded)
+        {
+            if (rb.linearVelocity.y > 0.1f)
+                return PlayerState.Jump;
+            else
+                return PlayerState.Fall;
+        }
         
-        // Change state
-        PlayerState previousState = currentState;
+        // Ground states
+        if (Mathf.Abs(moveInput.x) > 0.1f)
+            return PlayerState.Run;
+        else
+            return PlayerState.Idle;
+    }
+    
+    private void SetState(PlayerState newState)
+    {
         currentState = newState;
-        stateTimer = 0f;
-        
-        // Enter new state
-        OnEnterState(newState);
-        
-        // Notify listeners
-        OnStateChanged?.Invoke(newState);
-        
-        Debug.Log($"Player state changed: {previousState} -> {newState}");
-    }
-    
-    private void OnEnterState(PlayerState state)
-    {
-        switch (state)
-        {
-            case PlayerState.RobotGo:
-                // Could add special effects or audio here
-                break;
-            case PlayerState.RobotBack:
-                // Could add special effects or audio here
-                break;
-            case PlayerState.ShootGun:
-                // Gun firing effects handled by GunController
-                break;
-        }
-    }
-    
-    private void OnExitState(PlayerState state)
-    {
-        // Handle any cleanup when exiting states
+        OnStateChanged?.Invoke(currentState);
+        Debug.Log($"Player state changed to: {currentState}");
     }
     
     #endregion
     
-    #region Animation
+    #region Debug
     
-    private void HandleAnimations()
+    private void OnDrawGizmosSelected()
     {
-        if (animator == null) return;
-        
-        // Set animation based on current state
-        switch (currentState)
+        if (groundCheckPoint != null)
         {
-            case PlayerState.Idle:
-                animator.Play(IdleHash);
-                break;
-            case PlayerState.Run:
-                animator.Play(RunHash);
-                break;
-            case PlayerState.Jump:
-                animator.Play(JumpHash);
-                break;
-            case PlayerState.Fall:
-                animator.Play(FallHash);
-                break;
-            case PlayerState.RobotGo:
-                animator.Play(RobotGoHash);
-                break;
-            case PlayerState.RobotBack:
-                animator.Play(RobotBackHash);
-                break;
-            case PlayerState.ShootGun:
-                animator.Play(ShootGunHash);
-                break;
+            Gizmos.color = isGrounded ? Color.green : Color.red;
+            Gizmos.DrawWireSphere(groundCheckPoint.position, groundCheckRadius);
         }
-        
-        // Set animation parameters for smooth transitions
-        animator.SetFloat("Speed", Mathf.Abs(currentSpeed));
-        animator.SetFloat("VelocityY", rb.linearVelocity.y);
-        animator.SetBool("IsGrounded", isGrounded);
     }
     
     #endregion
     
     #region Public Interface
     
-    /// <summary>
-    /// Get current player state
-    /// </summary>
+    public bool IsGrounded => isGrounded;
+    public Vector2 Velocity => rb.linearVelocity;
+    public PlayerState CurrentState => currentState;
     public PlayerState GetCurrentState() => currentState;
-    
-    /// <summary>
-    /// Check if player is grounded
-    /// </summary>
-    public bool IsGrounded() => isGrounded;
-    
-    /// <summary>
-    /// Get current movement speed
-    /// </summary>
-    public float GetCurrentSpeed() => currentSpeed;
-    
-    /// <summary>
-    /// Check if player is facing right
-    /// </summary>
-    public bool IsFacingRight() => facingRight;
-    
-    /// <summary>
-    /// Force a state change (for external systems)
-    /// </summary>
-    public void ForceState(PlayerState state)
-    {
-        ChangeState(state);
-    }
-    
-    /// <summary>
-    /// Add velocity to the player (for external forces)
-    /// </summary>
-    public void AddVelocity(Vector2 velocity)
-    {
-        rb.linearVelocity += velocity;
-    }
-    
-    /// <summary>
-    /// Set whether the player can double jump (called by ChipSystem)
-    /// </summary>
-    public void SetDoubleJumpAvailable(bool available)
-    {
-        canDoubleJump = available;
-    }
-    
-    #endregion
-    
-    #region Debug & Gizmos
-    
-    private void OnDrawGizmosSelected()
-    {
-        // Draw ground check
-        if (groundCheck != null)
-        {
-            Gizmos.color = isGrounded ? Color.green : Color.red;
-            Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
-        }
-    }
+    public bool FacingRight => facingRight;
     
     #endregion
 }

@@ -49,6 +49,18 @@ public class Robot : MonoBehaviour
     [SerializeField] private RobotState currentState = RobotState.Idle;
     [SerializeField] private int robotId = 0;
     
+    [Header("Recall System")]
+    [SerializeField] private float recallSpeed = 8f;
+    [SerializeField] private float recallRange = 2f; // Player'a bu mesafede gelince toplanır
+    [SerializeField] private float recallScaleSpeed = 3f; // Küçülme hızı
+    private bool isRecalling = false;
+    private Transform recallTarget = null;
+    private Vector3 originalScale;
+    
+    [Header("Collision Avoidance")]
+    [SerializeField] private float avoidanceRange = 1.5f; // Diğer robotlardan kaçınma mesafesi
+    [SerializeField] private float avoidanceForce = 2f; // Kaçınma kuvveti
+    
     // Animation Hash IDs
     private static readonly int IdleHash = Animator.StringToHash("Idle");
     private static readonly int MovingHash = Animator.StringToHash("Moving");
@@ -80,14 +92,117 @@ public class Robot : MonoBehaviour
     {
         targetPosition = transform.position;
         ChangeState(RobotState.Idle);
+        
+        // Set robot layer to avoid collision with other robots
+        gameObject.layer = LayerMask.NameToLayer("Robot");
+        
+        // Save original scale for recall animation
+        originalScale = transform.localScale;
+        
+        Debug.Log($"Robot initialized on layer: {gameObject.layer}");
     }
     
     private void Update()
     {
-        UpdateMovement();
-        UpdateState();
+        if (isRecalling)
+        {
+            UpdateRecallMovement();
+        }
+        else
+        {
+            UpdateMovement();
+            UpdateState();
+            CheckForInteractions();
+        }
         HandleAnimations();
-        CheckForInteractions();
+    }
+    
+    #endregion
+    
+    #region Recall System
+    
+    /// <summary>
+    /// Start recalling robot to target position
+    /// </summary>
+    public void StartRecall(Transform target)
+    {
+        isRecalling = true;
+        recallTarget = target;
+        ChangeState(RobotState.Moving);
+        
+        Debug.Log($"Robot {robotId} starting recall to {target.name}");
+    }
+    
+    /// <summary>
+    /// Stop recall and return to normal behavior
+    /// </summary>
+    public void StopRecall()
+    {
+        isRecalling = false;
+        recallTarget = null;
+        
+        // Reset scale to original
+        transform.localScale = originalScale;
+        
+        ChangeState(RobotState.Idle);
+        
+        Debug.Log($"Robot {robotId} stopped recall");
+    }
+    
+    /// <summary>
+    /// Update recall movement towards target
+    /// </summary>
+    private void UpdateRecallMovement()
+    {
+        if (recallTarget == null)
+        {
+            StopRecall();
+            return;
+        }
+        
+        Vector2 direction = (recallTarget.position - transform.position).normalized;
+        float distance = Vector2.Distance(transform.position, recallTarget.position);
+        
+        // Check if close enough to be collected
+        if (distance <= recallRange)
+        {
+            CompleteRecall();
+            return;
+        }
+        
+        // Move towards target with increasing speed as getting closer
+        float speedMultiplier = Mathf.Clamp(2f - (distance / 5f), 1f, 2f);
+        rb.linearVelocity = direction * recallSpeed * speedMultiplier;
+        
+        // Scale down as getting closer to player (suction effect)
+        float scaleMultiplier = Mathf.Clamp(distance / 5f, 0.3f, 1f);
+        transform.localScale = originalScale * scaleMultiplier;
+        
+        // Update sprite direction
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.flipX = direction.x < 0;
+        }
+    }
+    
+    /// <summary>
+    /// Complete recall process
+    /// </summary>
+    private void CompleteRecall()
+    {
+        Debug.Log($"Robot {robotId} completed recall - collected!");
+        
+        // Stop movement
+        rb.linearVelocity = Vector2.zero;
+        
+        // Notify robot manager that this robot is collected
+        if (robotManager != null)
+        {
+            robotManager.OnRobotRecalled(this);
+        }
+        
+        // Hide robot (it will be moved to collected list)
+        gameObject.SetActive(false);
     }
     
     #endregion
@@ -142,6 +257,11 @@ public class Robot : MonoBehaviour
             return;
         }
         
+        // Apply collision avoidance
+        Vector2 avoidanceVector = CalculateAvoidanceForce();
+        Vector3 finalDirection = direction + (Vector3)avoidanceVector;
+        finalDirection = finalDirection.normalized;
+        
         // Apply movement
         float targetSpeed = moveSpeed;
         float speedDiff = targetSpeed - currentSpeed;
@@ -149,15 +269,46 @@ public class Robot : MonoBehaviour
         
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, accelAmount);
         
-        // Move the robot
-        Vector2 movement = direction * currentSpeed;
+        // Move the robot with avoidance
+        Vector2 movement = finalDirection * currentSpeed;
         rb.linearVelocity = new Vector2(movement.x, rb.linearVelocity.y);
         
         // Handle sprite flipping
-        if (direction.x > 0 && !facingRight)
+        if (finalDirection.x > 0 && !facingRight)
             Flip();
-        else if (direction.x < 0 && facingRight)
+        else if (finalDirection.x < 0 && facingRight)
             Flip();
+    }
+    
+    /// <summary>
+    /// Calculate avoidance force to maintain distance from other robots
+    /// </summary>
+    private Vector2 CalculateAvoidanceForce()
+    {
+        Vector2 avoidanceForce = Vector2.zero;
+        
+        if (robotManager == null) return avoidanceForce;
+        
+        // Get all deployed robots
+        var deployedRobots = robotManager.GetDeployedRobots();
+        
+        foreach (Robot otherRobot in deployedRobots)
+        {
+            if (otherRobot == this || otherRobot == null) continue;
+            
+            float distance = Vector2.Distance(transform.position, otherRobot.transform.position);
+            
+            // If too close, apply avoidance force
+            if (distance < avoidanceRange && distance > 0)
+            {
+                Vector2 awayDirection = (transform.position - otherRobot.transform.position).normalized;
+                float avoidanceStrength = (avoidanceRange - distance) / avoidanceRange;
+                
+                avoidanceForce += awayDirection * avoidanceStrength * this.avoidanceForce;
+            }
+        }
+        
+        return avoidanceForce;
     }
     
     private void Flip()
@@ -402,6 +553,12 @@ public class Robot : MonoBehaviour
         
         if (currentState == RobotState.Moving)
             ChangeState(RobotState.Idle);
+            
+        // Also stop recall if active
+        if (isRecalling)
+        {
+            StopRecall();
+        }
     }
     
     #endregion

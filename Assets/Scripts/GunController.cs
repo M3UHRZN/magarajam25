@@ -128,15 +128,32 @@ public class GunController : MonoBehaviour
     private void ApplyForceToObject(Collider2D target, Vector3 playerPos, Vector3 effectCenter, GunEffectType effectType)
     {
         Rigidbody2D targetRb = target.GetComponent<Rigidbody2D>();
-        if (targetRb == null) return;
+        if (targetRb == null) 
+        {
+            Debug.Log($"No Rigidbody2D found on {target.name} - skipping");
+            return;
+        }
+        
+        // Check if Rigidbody is kinematic (can't be moved)
+        if (targetRb.bodyType == RigidbodyType2D.Kinematic)
+        {
+            Debug.Log($"{target.name} is kinematic - skipping");
+            return;
+        }
         
         // Check mass constraints
         if (targetRb.mass < minObjectMass || targetRb.mass > maxObjectMass)
+        {
+            Debug.Log($"{target.name} mass {targetRb.mass} outside range {minObjectMass}-{maxObjectMass} - skipping");
             return;
+        }
         
         // Skip the player
         if (target.GetComponent<PlayerController>() != null)
+        {
+            Debug.Log("Skipping player");
             return;
+        }
         
         // Check line of sight if required
         if (requireLineOfSight && !HasLineOfSight(playerPos, target.transform.position))
@@ -193,7 +210,7 @@ public class GunController : MonoBehaviour
         // Fire in the direction the player is facing
         if (playerController != null)
         {
-            return playerController.IsFacingRight() ? Vector3.right : Vector3.left;
+            return playerController.FacingRight ? Vector3.right : Vector3.left;
         }
         
         return Vector3.right; // Default direction

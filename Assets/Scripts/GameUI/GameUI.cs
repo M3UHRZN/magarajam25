@@ -170,18 +170,22 @@ public class GameUI : MonoBehaviour
         // Update robot count text
         if (robotCountText != null)
         {
-            robotCountText.text = $"Robots: {robotCount}/6";
+            int totalCount = robotManager != null ? robotManager.GetTotalRobotCount() : robotCount;
+            robotCountText.text = $"Robots: {totalCount}/6";
         }
         
         // Update robot icons
+        int totalRobotCount = robotManager != null ? robotManager.GetTotalRobotCount() : robotCount;
+        int deployedCount = robotManager != null ? robotManager.GetDeployedRobotCount() : 0;
+        
         for (int i = 0; i < robotIcons.Length; i++)
         {
             if (robotIcons[i] == null) continue;
             
-            if (i < robotCount)
+            if (i < totalRobotCount)
             {
-                // Check if robot is deployed or collected
-                bool isDeployed = robotManager != null && robotManager.GetDeployedRobotCount() > i;
+                // Check if this specific robot is deployed
+                bool isDeployed = i < deployedCount;
                 robotIcons[i].color = isDeployed ? deployedRobotColor : collectedRobotColor;
             }
             else

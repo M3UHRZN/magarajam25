@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// Manages the robot companion system for the player.
@@ -180,6 +181,27 @@ public class RobotManager : MonoBehaviour
     #region Focus Mode & Commands
     
     /// <summary>
+    /// Get current focus mode state
+    /// </summary>
+    public bool GetFocusModeActive() => focusModeActive;
+    
+    /// <summary>
+    /// Deploy all collected robots (called by PlayerController E key)
+    /// </summary>
+    public void DeployRobots()
+    {
+        if (collectedRobots.Count > 0)
+        {
+            Debug.Log($"Deploying {collectedRobots.Count} robots via E key");
+            DeployAllRobots();
+        }
+        else
+        {
+            Debug.Log("No collected robots to deploy");
+        }
+    }
+    
+    /// <summary>
     /// Set focus mode state (called by PlayerController)
     /// </summary>
     public void SetFocusMode(bool active)
@@ -214,17 +236,27 @@ public class RobotManager : MonoBehaviour
     
     private void OnClickPerformed(InputAction.CallbackContext context)
     {
-        if (!focusModeActive || mouse == null || playerCamera == null) return;
+        Debug.Log($"Click performed! Focus mode: {focusModeActive}, Mouse: {mouse != null}, Camera: {playerCamera != null}");
+        
+        if (!focusModeActive || mouse == null || playerCamera == null) 
+        {
+            Debug.Log("Cannot process click - missing requirements");
+            return;
+        }
         
         // Get click position in world space
         Vector2 mousePosition = mouse.position.ReadValue();
         Vector3 worldPosition = playerCamera.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, playerCamera.nearClipPlane));
         worldPosition.z = 0;
         
+        Debug.Log($"Click at world position: {worldPosition}");
+        
         // Check if position is in range
         if (playerController != null)
         {
             float distance = Vector3.Distance(playerController.transform.position, worldPosition);
+            Debug.Log($"Distance from player: {distance}, Max range: {commandRange}");
+            
             if (distance > commandRange)
             {
                 Debug.Log("Target position too far from player!");
@@ -244,7 +276,7 @@ public class RobotManager : MonoBehaviour
         if (deployedRobots.Count == 0) return;
         
         Vector3 forwardPosition = transform.position + Vector3.right * 3f;
-        if (playerController != null && !playerController.IsFacingRight())
+        if (playerController != null && !playerController.FacingRight)
             forwardPosition = transform.position + Vector3.left * 3f;
         
         CommandRobotsToPosition(forwardPosition);
@@ -265,6 +297,9 @@ public class RobotManager : MonoBehaviour
     
     private void CommandRobotsToPosition(Vector3 targetPosition)
     {
+        Debug.Log($"Commanding robots to position: {targetPosition}");
+        Debug.Log($"Collected robots: {collectedRobots.Count}, Deployed robots: {deployedRobots.Count}");
+        
         // Check if position is walkable
         if (!IsPositionWalkable(targetPosition))
         {
@@ -275,17 +310,28 @@ public class RobotManager : MonoBehaviour
         // Deploy robots if they're not already deployed
         if (deployedRobots.Count == 0 && collectedRobots.Count > 0)
         {
+            Debug.Log($"Deploying all robots... Collected: {collectedRobots.Count}, Deployed: {deployedRobots.Count}");
             DeployAllRobots();
+            Debug.Log($"After deployment - Collected: {collectedRobots.Count}, Deployed: {deployedRobots.Count}");
         }
         
-        // Command all deployed robots
-        foreach (Robot robot in deployedRobots)
+        Debug.Log($"About to command robots. Deployed count: {deployedRobots.Count}");
+        
+        // Command all deployed robots with spacing
+        for (int i = 0; i < deployedRobots.Count; i++)
         {
+            Robot robot = deployedRobots[i];
             if (robot != null)
             {
-                robot.MoveTo(targetPosition);
+                // Calculate individual target position for each robot
+                Vector3 individualTarget = CalculateRobotTargetPosition(targetPosition, i, deployedRobots.Count);
+                
+                Debug.Log($"Commanding robot {robot.GetRobotId()} to move to {individualTarget}");
+                robot.MoveTo(individualTarget);
             }
         }
+        
+        Debug.Log($"Commanded {deployedRobots.Count} robots to move");
     }
     
     #endregion
@@ -298,20 +344,88 @@ public class RobotManager : MonoBehaviour
         deployedRobots.AddRange(collectedRobots);
         collectedRobots.Clear();
         
-        // Position robots around player
+        // Get player position for spawning
+        Vector3 playerPos = playerController != null ? playerController.transform.position : transform.position;
+        
+        // Position robots around player with better spacing
         for (int i = 0; i < deployedRobots.Count; i++)
         {
             Robot robot = deployedRobots[i];
             if (robot != null)
             {
-                // Position robots in a line behind the player
-                Vector3 spawnPos = transform.position + Vector3.left * (i + 1) * 0.5f;
+                // Create a formation around the player
+                Vector3 spawnPos = CalculateRobotFormationPosition(playerPos, i, deployedRobots.Count);
                 robot.transform.position = spawnPos;
                 robot.SetDeployed(true);
+                
+                // Activate robot GameObject
+                robot.gameObject.SetActive(true);
+                
+                Debug.Log($"Robot {i} deployed at position: {spawnPos} (player pos: {playerPos})");
             }
         }
         
-        Debug.Log($"Deployed {deployedRobots.Count} robots");
+        Debug.Log($"Deployed {deployedRobots.Count} robots around player at {playerPos}");
+        
+        // Notify UI system about deployment
+        OnRobotCountChanged?.Invoke(collectedRobots.Count);
+        if (chipSystem != null)
+            chipSystem.OnRobotCountChanged(collectedRobots.Count);
+    }
+    
+    /// <summary>
+    /// Calculate formation position for robot deployment
+    /// </summary>
+    private Vector3 CalculateRobotFormationPosition(Vector3 playerPos, int robotIndex, int totalRobots)
+    {
+        float spacing = 1.5f; // Robotlar arası mesafe
+        float rowSpacing = 1.2f; // Satırlar arası mesafe
+        
+        // İlk robot player'ın arkasında
+        if (robotIndex == 0)
+        {
+            return playerPos + Vector3.left * spacing;
+        }
+        
+        // Diğer robotlar için formation hesapla
+        int robotsPerRow = 3; // Her satırda maksimum 3 robot
+        int row = robotIndex / robotsPerRow;
+        int col = robotIndex % robotsPerRow;
+        
+        // Pozisyon hesapla
+        float xOffset = (col - 1) * spacing; // -1, 0, 1 pozisyonları
+        float yOffset = -row * rowSpacing; // Arkaya doğru
+        
+        Vector3 formationPos = playerPos + new Vector3(xOffset, yOffset, 0);
+        
+        return formationPos;
+    }
+    
+    /// <summary>
+    /// Calculate individual target position for robot movement
+    /// </summary>
+    private Vector3 CalculateRobotTargetPosition(Vector3 baseTarget, int robotIndex, int totalRobots)
+    {
+        float spacing = 1.2f; // Robotlar arası mesafe
+        
+        // Tek robot varsa direkt hedefe git
+        if (totalRobots == 1)
+        {
+            return baseTarget;
+        }
+        
+        // Çoklu robot için formation hesapla
+        int robotsPerRow = 3; // Her satırda maksimum 3 robot
+        int row = robotIndex / robotsPerRow;
+        int col = robotIndex % robotsPerRow;
+        
+        // Pozisyon hesapla (hedef noktanın etrafında)
+        float xOffset = (col - 1) * spacing; // -1, 0, 1 pozisyonları
+        float yOffset = row * spacing * 0.8f; // Öne doğru (satırlar)
+        
+        Vector3 individualTarget = baseTarget + new Vector3(xOffset, yOffset, 0);
+        
+        return individualTarget;
     }
     
     #endregion
@@ -405,20 +519,49 @@ public class RobotManager : MonoBehaviour
     /// </summary>
     public void RecallAllRobots()
     {
-        // Move deployed robots back to collected
-        collectedRobots.AddRange(deployedRobots);
+        Debug.Log($"Starting recall for {deployedRobots.Count} robots...");
         
-        foreach (Robot robot in deployedRobots)
+        // Start recall for each deployed robot
+        foreach (Robot robot in deployedRobots.ToList()) // ToList to avoid modification during iteration
         {
             if (robot != null)
             {
-                robot.SetDeployed(false);
-                robot.transform.position = robotSpawnPoint.position;
+                robot.StartRecall(playerController.transform);
             }
         }
         
-        deployedRobots.Clear();
-        Debug.Log("All robots recalled");
+        Debug.Log($"Recall command sent to {deployedRobots.Count} robots");
+    }
+    
+    /// <summary>
+    /// Called when a robot completes its recall
+    /// </summary>
+    public void OnRobotRecalled(Robot robot)
+    {
+        if (deployedRobots.Contains(robot))
+        {
+            deployedRobots.Remove(robot);
+            collectedRobots.Add(robot);
+            
+            robot.SetDeployed(false);
+            robot.transform.position = robotSpawnPoint.position;
+            
+            // Reactivate robot for future deployment
+            robot.gameObject.SetActive(true);
+            
+            Debug.Log($"Robot {robot.GetInstanceID()} recalled successfully!");
+            
+            // Notify systems about robot count change
+            OnRobotCountChanged?.Invoke(collectedRobots.Count);
+            if (chipSystem != null)
+                chipSystem.OnRobotCountChanged(collectedRobots.Count);
+                
+            // Check if all robots are recalled
+            if (deployedRobots.Count == 0)
+            {
+                Debug.Log("All robots recalled successfully!");
+            }
+        }
     }
     
     #endregion

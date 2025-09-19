@@ -3,7 +3,9 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Moveable
+  - Robot
   layers:
   - Default
   - TransparentFX
@@ -11,12 +13,12 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
+  - Player
+  - Robot
   - Ground
   - Interactables
-  - 
-  - 
+  - Obstacles
+  - Chip
   - 
   - 
   - 

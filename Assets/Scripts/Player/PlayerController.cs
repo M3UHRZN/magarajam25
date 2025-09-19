@@ -40,6 +40,7 @@ public class PlayerController : MonoBehaviour
     private InputAction robotGoAction;
     private InputAction robotBackAction;
     private InputAction robotSpawnAction;
+    private InputAction robotRespawnAction;
     private InputAction gunPushAction;
     private InputAction gunPullAction;
     
@@ -72,6 +73,11 @@ public class PlayerController : MonoBehaviour
     private RobotManager robotManager;
     private GunController gunController;
     private ChipSystem chipSystem;
+    
+    // Input cooldowns to prevent double triggering
+    private float lastFocusToggleTime = 0f;
+    private const float FOCUS_TOGGLE_COOLDOWN = 0.5f; // Increased cooldown
+    private bool focusToggleInProgress = false; // Prevent multiple simultaneous toggles
     
     // Events
     public System.Action<PlayerState> OnStateChanged;
@@ -107,6 +113,16 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         SetupInputActions();
+        
+        // Ensure external systems are found (backup in case Awake didn't find them)
+        if (robotManager == null)
+            robotManager = FindFirstObjectByType<RobotManager>();
+        if (gunController == null)
+            gunController = FindFirstObjectByType<GunController>();
+        if (chipSystem == null)
+            chipSystem = FindFirstObjectByType<ChipSystem>();
+            
+        Debug.Log($"🔧 PlayerController Start - RobotManager found: {robotManager != null}");
     }
     
     private void Update()
@@ -160,10 +176,11 @@ public class PlayerController : MonoBehaviour
         robotGoAction = actionMap.FindAction("RobotGo");
         robotBackAction = actionMap.FindAction("RobotBack");
         robotSpawnAction = actionMap.FindAction("RobotSpawn");
+        robotRespawnAction = actionMap.FindAction("RobotRespawn");
         gunPushAction = actionMap.FindAction("GunPush");
         gunPullAction = actionMap.FindAction("GunPull");
         
-        Debug.Log($"🎮 Input actions found: Move:{moveAction != null}, Jump:{jumpAction != null}, RobotSpawn:{robotSpawnAction != null}");
+        Debug.Log($"🎮 Input actions found: Move:{moveAction != null}, Jump:{jumpAction != null}, RobotSpawn:{robotSpawnAction != null}, RobotRespawn:{robotRespawnAction != null}");
         
         // Setup callbacks
         if (jumpAction != null)
@@ -184,6 +201,9 @@ public class PlayerController : MonoBehaviour
         if (robotSpawnAction != null)
             robotSpawnAction.performed += OnRobotSpawnPressed;
             
+        if (robotRespawnAction != null)
+            robotRespawnAction.performed += OnRobotRespawnPressed;
+            
         if (gunPushAction != null)
             gunPushAction.performed += OnGunPushPressed;
             
@@ -199,6 +219,7 @@ public class PlayerController : MonoBehaviour
         robotGoAction?.Enable();
         robotBackAction?.Enable();
         robotSpawnAction?.Enable();
+        robotRespawnAction?.Enable();
         gunPushAction?.Enable();
         gunPullAction?.Enable();
     }
@@ -211,6 +232,7 @@ public class PlayerController : MonoBehaviour
         robotGoAction?.Disable();
         robotBackAction?.Disable();
         robotSpawnAction?.Disable();
+        robotRespawnAction?.Disable();
         gunPushAction?.Disable();
         gunPullAction?.Disable();
     }
@@ -244,11 +266,57 @@ public class PlayerController : MonoBehaviour
     
     private void OnRobotFocusPressed(InputAction.CallbackContext context)
     {
+        // Prevent multiple simultaneous toggles
+        if (focusToggleInProgress)
+        {
+            Debug.Log($"🚫 Focus toggle blocked - already in progress!");
+            return;
+        }
+        
+        // Prevent double triggering with cooldown
+        float currentTime = Time.time;
+        if (currentTime - lastFocusToggleTime < FOCUS_TOGGLE_COOLDOWN)
+        {
+            Debug.Log($"🚫 Focus toggle blocked - too soon! Time since last: {currentTime - lastFocusToggleTime:F3}s");
+            return;
+        }
+        
+        // Set flag to prevent multiple simultaneous calls
+        focusToggleInProgress = true;
+        lastFocusToggleTime = currentTime;
+        
         if (robotManager != null)
         {
             // Toggle focus mode
             bool currentFocus = robotManager.GetFocusModeActive();
+            Debug.Log($"🎯 Focus mode toggle: {currentFocus} → {!currentFocus}");
             robotManager.SetFocusMode(!currentFocus);
+        }
+        else
+        {
+            Debug.LogError("❌ RobotManager is NULL in OnRobotFocusPressed!");
+        }
+        
+        // Reset flag after a short delay - check if object still exists
+        if (this != null && gameObject != null)
+        {
+            StartCoroutine(ResetFocusToggleFlag());
+        }
+        else
+        {
+            // If object is destroyed, reset flag immediately
+            focusToggleInProgress = false;
+        }
+    }
+    
+    private System.Collections.IEnumerator ResetFocusToggleFlag()
+    {
+        yield return new WaitForSeconds(0.1f);
+        
+        // Check if object still exists before resetting flag
+        if (this != null && gameObject != null)
+        {
+            focusToggleInProgress = false;
         }
     }
     
@@ -291,6 +359,29 @@ public class PlayerController : MonoBehaviour
         else
         {
             Debug.LogError("❌ RobotManager is NULL!");
+        }
+    }
+    
+    private void OnRobotRespawnPressed(InputAction.CallbackContext context)
+    {
+        Debug.Log("🎯 Z KEY PRESSED! OnRobotRespawnPressed called!");
+        
+        // Try to find RobotManager if it's null
+        if (robotManager == null)
+        {
+            robotManager = FindFirstObjectByType<RobotManager>();
+            Debug.Log($"🔍 Attempting to find RobotManager: {robotManager != null}");
+        }
+        
+        if (robotManager != null)
+        {
+            Debug.Log("✅ RobotManager found, calling RespawnRobots()");
+            robotManager.RespawnRobots();
+            Debug.Log("Robot respawn (Z key) pressed - respawning robots at spawn point!");
+        }
+        else
+        {
+            Debug.LogError("❌ RobotManager is STILL NULL! Make sure RobotManager exists in scene!");
         }
     }
     

@@ -74,18 +74,42 @@ public class Robot : MonoBehaviour
     
     private void Awake()
     {
+        // Find components but don't setup physics yet
         rb = GetComponent<Rigidbody2D>();
-        
-        // Setup physics
-        rb.gravityScale = 1f;
-        rb.freezeRotation = true;
-        
-        // Find components
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
-            
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            
+        Debug.Log($"🤖 Robot Awake - Components found: RB={rb != null}, Animator={animator != null}, SpriteRenderer={spriteRenderer != null}");
+    }
+    
+    private void OnEnable()
+    {
+        // This is called when GameObject becomes active
+        Debug.Log($"🤖 Robot OnEnable - Setting up physics for {name}");
+        
+        // CRITICAL: Restore scale first!
+        if (originalScale != Vector3.zero)
+        {
+            transform.localScale = originalScale;
+            Debug.Log($"🤖 Scale restored to: {originalScale}");
+        }
+        else
+        {
+            // If originalScale is zero, set a default scale
+            transform.localScale = Vector3.one;
+            originalScale = Vector3.one;
+            Debug.Log($"🤖 Scale set to default: {Vector3.one}");
+        }
+        
+        SetupPhysics();
+    }
+    
+    private void OnDisable()
+    {
+        // This is called when GameObject becomes inactive
+        Debug.Log($"🤖 Robot OnDisable - {name} deactivated");
     }
     
     private void Start()
@@ -96,10 +120,64 @@ public class Robot : MonoBehaviour
         // Set robot layer to avoid collision with other robots
         gameObject.layer = LayerMask.NameToLayer("Robot");
         
-        // Save original scale for recall animation
-        originalScale = transform.localScale;
+        // Save original scale for recall animation - ensure it's not zero
+        if (transform.localScale != Vector3.zero)
+        {
+            originalScale = transform.localScale;
+        }
+        else
+        {
+            originalScale = Vector3.one; // Default scale if current is zero
+            transform.localScale = Vector3.one;
+        }
         
-        Debug.Log($"Robot initialized on layer: {gameObject.layer}");
+        Debug.Log($"Robot initialized on layer: {gameObject.layer}, Scale: {originalScale}");
+    }
+    
+    /// <summary>
+    /// Setup physics components properly
+    /// </summary>
+    public void SetupPhysics()
+    {
+        // Re-find components in case they were lost
+        if (rb == null)
+        {
+            rb = GetComponent<Rigidbody2D>();
+            Debug.Log($"🤖 Re-found Rigidbody2D: {rb != null}");
+        }
+        
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            Debug.Log($"🤖 Re-found SpriteRenderer: {spriteRenderer != null}");
+        }
+        
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.gravityScale = 1f;
+            rb.freezeRotation = true;
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            
+            // Ensure collider is enabled
+            var collider = GetComponent<Collider2D>();
+            if (collider != null)
+            {
+                collider.enabled = true;
+                Debug.Log($"🤖 Collider2D enabled: {collider.enabled}, isTrigger: {collider.isTrigger}");
+            }
+            else
+            {
+                Debug.LogError($"❌ Collider2D is NULL on {name}!");
+            }
+            
+            Debug.Log($"🤖 Physics setup complete - BodyType: {rb.bodyType}, GravityScale: {rb.gravityScale}, Velocity: {rb.linearVelocity}");
+        }
+        else
+        {
+            Debug.LogError($"❌ Rigidbody2D is NULL on {name}!");
+        }
     }
     
     private void Update()
@@ -126,11 +204,24 @@ public class Robot : MonoBehaviour
     /// </summary>
     public void StartRecall(Transform target)
     {
+        // Only start recall if robot is deployed and not already recalling
+        if (!isDeployed)
+        {
+            Debug.Log($"🤖 Robot {robotId} cannot start recall - not deployed!");
+            return;
+        }
+        
+        if (isRecalling)
+        {
+            Debug.Log($"🤖 Robot {robotId} already recalling!");
+            return;
+        }
+        
         isRecalling = true;
         recallTarget = target;
         ChangeState(RobotState.Moving);
         
-        Debug.Log($"Robot {robotId} starting recall to {target.name}");
+        Debug.Log($"🤖 Robot {robotId} starting recall to {target.name}");
     }
     
     /// <summary>
@@ -138,15 +229,23 @@ public class Robot : MonoBehaviour
     /// </summary>
     public void StopRecall()
     {
+        if (isRecalling)
+        {
+            Debug.Log($"🤖 Robot {robotId} stopping recall (was recalling: {isRecalling})");
+        }
+        
         isRecalling = false;
         recallTarget = null;
         
         // Reset scale to original
         transform.localScale = originalScale;
         
+        // Stop any movement
+        rb.linearVelocity = Vector2.zero;
+        
         ChangeState(RobotState.Idle);
         
-        Debug.Log($"Robot {robotId} stopped recall");
+        Debug.Log($"🤖 Robot {robotId} stopped recall - now in Idle state");
     }
     
     /// <summary>
@@ -437,15 +536,51 @@ public class Robot : MonoBehaviour
     /// </summary>
     public void SetDeployed(bool deployed)
     {
+        Debug.Log($"🤖 SetDeployed called on {name}: {isDeployed} → {deployed}");
+        
         isDeployed = deployed;
-        gameObject.SetActive(deployed);
         
         if (!deployed)
         {
+            // Robot is being collected - stop recall and deactivate
             hasTarget = false;
             currentSpeed = 0f;
             rb.linearVelocity = Vector2.zero;
+            isRecalling = false; // Stop recall when collected
             ChangeState(RobotState.Idle);
+            
+            // Deactivate when not deployed
+            gameObject.SetActive(false);
+            Debug.Log($"🤖 Robot {name} deactivated and set to not deployed (recall stopped)");
+        }
+        else
+        {
+            // Robot is being deployed - COMPLETELY RESET STATE
+            isRecalling = false; // IMPORTANT: Start with recall disabled
+            hasTarget = false;
+            currentSpeed = 0f;
+            
+            // Reset sprite renderer
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.enabled = true;
+            }
+            
+            // Reset scale to original - ensure it's not zero
+            if (originalScale != Vector3.zero)
+            {
+                transform.localScale = originalScale;
+            }
+            else
+            {
+                transform.localScale = Vector3.one;
+                originalScale = Vector3.one;
+            }
+            
+            // Set to idle state
+            ChangeState(RobotState.Idle);
+            
+            Debug.Log($"🤖 Robot {name} set to deployed - STATE COMPLETELY RESET, Scale: {transform.localScale}");
         }
     }
     

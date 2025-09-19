@@ -41,7 +41,9 @@ public class RobotManager : MonoBehaviour
     // Input
     private PlayerInput playerInput;
     private InputAction clickAction;
+    private InputAction robotFocusAction;
     private Mouse mouse;
+    private Keyboard keyboard;
     
     // Components
     private ChipSystem chipSystem;
@@ -60,8 +62,9 @@ public class RobotManager : MonoBehaviour
         chipSystem = FindFirstObjectByType<ChipSystem>();
         playerController = FindFirstObjectByType<PlayerController>();
         
-        // Setup mouse input
+        // Setup mouse and keyboard input
         mouse = Mouse.current;
+        keyboard = Keyboard.current;
         
         // Setup camera
         if (playerCamera == null)
@@ -93,6 +96,8 @@ public class RobotManager : MonoBehaviour
         if (playerInput != null)
         {
             clickAction = playerInput.actions["Attack"]; // Using Attack action for clicks
+            robotFocusAction = playerInput.actions["RobotFocus"]; // Tab key
+            
             if (clickAction != null)
                 clickAction.performed += OnClickPerformed;
         }
@@ -236,9 +241,19 @@ public class RobotManager : MonoBehaviour
     
     private void OnClickPerformed(InputAction.CallbackContext context)
     {
-        Debug.Log($"Click performed! Focus mode: {focusModeActive}, Mouse: {mouse != null}, Camera: {playerCamera != null}");
+        // Check if Tab is held for robot command mode
+        bool isTabHeld = keyboard != null && keyboard.tabKey.isPressed;
         
-        if (!focusModeActive || mouse == null || playerCamera == null) 
+        Debug.Log($"Click performed! Tab held: {isTabHeld}, Focus mode: {focusModeActive}, Mouse: {mouse != null}, Camera: {playerCamera != null}");
+        
+        // Only process robot commands if Tab is held OR focus mode is active
+        if (!isTabHeld && !focusModeActive)
+        {
+            Debug.Log("Tab not held and focus mode not active - ignoring click for robot commands");
+            return;
+        }
+        
+        if (mouse == null || playerCamera == null) 
         {
             Debug.Log("Cannot process click - missing requirements");
             return;
@@ -307,12 +322,11 @@ public class RobotManager : MonoBehaviour
             return;
         }
         
-        // Deploy robots if they're not already deployed
-        if (deployedRobots.Count == 0 && collectedRobots.Count > 0)
+        // Only command if there are deployed robots
+        if (deployedRobots.Count == 0)
         {
-            Debug.Log($"Deploying all robots... Collected: {collectedRobots.Count}, Deployed: {deployedRobots.Count}");
-            DeployAllRobots();
-            Debug.Log($"After deployment - Collected: {collectedRobots.Count}, Deployed: {deployedRobots.Count}");
+            Debug.Log("No deployed robots to command!");
+            return;
         }
         
         Debug.Log($"About to command robots. Deployed count: {deployedRobots.Count}");
@@ -534,6 +548,226 @@ public class RobotManager : MonoBehaviour
     }
     
     /// <summary>
+    /// Respawn all collected robots at spawn point (Z key command)
+    /// If no collected robots, respawn deployed robots at spawn point
+    /// </summary>
+    public void RespawnRobots()
+    {
+        Debug.Log($"🔄 RespawnRobots called! Collected: {collectedRobots.Count}, Deployed: {deployedRobots.Count}");
+        
+        // If no collected robots, try to respawn deployed robots at spawn point
+        if (collectedRobots.Count == 0 && deployedRobots.Count > 0)
+        {
+            Debug.Log("🔄 No collected robots, but found deployed robots. Moving them to spawn point...");
+            RespawnDeployedRobotsAtSpawnPoint();
+            return;
+        }
+        
+        if (collectedRobots.Count == 0)
+        {
+            Debug.Log("❌ No robots to respawn! (Neither collected nor deployed)");
+            Debug.Log($"📊 Robot status - Collected: {collectedRobots.Count}, Deployed: {deployedRobots.Count}");
+            return;
+        }
+        
+        Debug.Log($"✅ Respawning {collectedRobots.Count} robots at spawn point");
+        
+        // Get spawn point position
+        Vector3 spawnPos = robotSpawnPoint != null ? robotSpawnPoint.position : transform.position;
+        Debug.Log($"📍 Spawn position: {spawnPos}");
+        
+        // Store collected robots count before moving them
+        int robotsToSpawn = collectedRobots.Count;
+        
+        // Move all collected robots to deployed list
+        deployedRobots.AddRange(collectedRobots);
+        collectedRobots.Clear();
+        
+        Debug.Log($"📋 Moved {robotsToSpawn} robots from collected to deployed list");
+        
+        // Position robots around spawn point with better spacing
+        for (int i = 0; i < deployedRobots.Count; i++)
+        {
+            Robot robot = deployedRobots[i];
+            if (robot != null)
+            {
+                // Create a formation around the spawn point
+                Vector3 robotSpawnPos = CalculateRobotFormationPosition(spawnPos, i, deployedRobots.Count);
+                robot.transform.position = robotSpawnPos;
+                
+                // Activate robot GameObject FIRST
+                robot.gameObject.SetActive(true);
+                
+                robot.SetDeployed(true); // This will enable recall capability
+                
+                // Re-initialize robot after SetActive to ensure everything works
+                if (robot != null)
+                {
+                    // OnEnable will automatically call SetupPhysics
+                    var spriteRenderer = robot.GetComponentInChildren<SpriteRenderer>();
+                    if (spriteRenderer != null)
+                    {
+                        spriteRenderer.enabled = true;
+                    }
+                    
+                    Debug.Log($"🔧 Robot {i} re-initialized after SetActive");
+                }
+                
+                // Force refresh renderer visibility to fix visible=False issue
+                var renderers = robot.GetComponentsInChildren<Renderer>();
+                foreach (var renderer in renderers)
+                {
+                    // Completely reset the renderer
+                    renderer.enabled = false;
+                    renderer.enabled = true;
+                    
+                    // Force Unity to refresh the renderer by toggling its GameObject
+                    GameObject rendererObj = renderer.gameObject;
+                    if (rendererObj != robot.gameObject)
+                    {
+                        rendererObj.SetActive(false);
+                        rendererObj.SetActive(true);
+                    }
+                    
+                    // Force material refresh
+                    if (renderer.material != null)
+                    {
+                        Material mat = renderer.material;
+                        renderer.material = null;
+                        renderer.material = mat;
+                    }
+                    
+                    // Ensure the renderer is in the correct layer
+                    rendererObj.layer = robot.gameObject.layer;
+                    
+                    Debug.Log($"🔧 Renderer {renderer.name} reset - enabled: {renderer.enabled}, visible: {renderer.isVisible}");
+                }
+                
+                // Debug robot state after activation
+                Debug.Log($"🤖 Robot {i} ({robot.name}) respawned at position: {robotSpawnPos}");
+                Debug.Log($"  - GameObject.activeSelf: {robot.gameObject.activeSelf}");
+                Debug.Log($"  - GameObject.activeInHierarchy: {robot.gameObject.activeInHierarchy}");
+                Debug.Log($"  - Transform.position: {robot.transform.position}");
+                Debug.Log($"  - IsDeployed: {robot.IsDeployed()}");
+                Debug.Log($"  - Renderer count: {renderers.Length}");
+                foreach (var renderer in renderers)
+                {
+                    Debug.Log($"    * {renderer.name}: enabled={renderer.enabled}, visible={renderer.isVisible}");
+                    
+                    // Check if camera can see this renderer
+                    if (playerCamera != null)
+                    {
+                        bool isInCameraView = GeometryUtility.TestPlanesAABB(
+                            GeometryUtility.CalculateFrustumPlanes(playerCamera), 
+                            renderer.bounds
+                        );
+                        Debug.Log($"      Camera can see: {isInCameraView}, Bounds: {renderer.bounds}");
+                    }
+                }
+            }
+            else
+            {
+                Debug.LogError($"❌ Robot {i} is NULL in deployed list!");
+            }
+        }
+        
+        Debug.Log($"✅ Successfully respawned {deployedRobots.Count} robots around spawn point at {spawnPos}");
+        
+        // Notify UI system about deployment
+        OnRobotCountChanged?.Invoke(collectedRobots.Count);
+        if (chipSystem != null)
+            chipSystem.OnRobotCountChanged(collectedRobots.Count);
+    }
+    
+    /// <summary>
+    /// Move deployed robots to spawn point (when Z is pressed but no collected robots)
+    /// </summary>
+    private void RespawnDeployedRobotsAtSpawnPoint()
+    {
+        if (deployedRobots.Count == 0)
+        {
+            Debug.Log("❌ No deployed robots to move to spawn point!");
+            return;
+        }
+        
+        Debug.Log($"🔄 Moving {deployedRobots.Count} deployed robots to spawn point");
+        
+        // Get spawn point position
+        Vector3 spawnPos = robotSpawnPoint != null ? robotSpawnPoint.position : transform.position;
+        Debug.Log($"📍 Spawn position: {spawnPos}");
+        
+        // Move all deployed robots to spawn point
+        for (int i = 0; i < deployedRobots.Count; i++)
+        {
+            Robot robot = deployedRobots[i];
+            if (robot != null)
+            {
+                // Create a formation around the spawn point
+                Vector3 robotSpawnPos = CalculateRobotFormationPosition(spawnPos, i, deployedRobots.Count);
+                robot.transform.position = robotSpawnPos;
+                
+                // Ensure robot is active and visible FIRST
+                robot.gameObject.SetActive(true);
+                
+                // IMPORTANT: Set deployed to true to enable robot functionality
+                robot.SetDeployed(true);
+                
+                // Re-initialize robot after SetActive to ensure everything works
+                if (robot != null)
+                {
+                    // OnEnable will automatically call SetupPhysics
+                    var spriteRenderer = robot.GetComponentInChildren<SpriteRenderer>();
+                    if (spriteRenderer != null)
+                    {
+                        spriteRenderer.enabled = true;
+                    }
+                    
+                    Debug.Log($"🔧 Robot {i} re-initialized after SetActive (RespawnDeployed)");
+                }
+                
+                // Force refresh renderer visibility
+                var renderers = robot.GetComponentsInChildren<Renderer>();
+                foreach (var renderer in renderers)
+                {
+                    // Completely reset the renderer
+                    renderer.enabled = false;
+                    renderer.enabled = true;
+                    
+                    // Force Unity to refresh the renderer by toggling its GameObject
+                    GameObject rendererObj = renderer.gameObject;
+                    if (rendererObj != robot.gameObject)
+                    {
+                        rendererObj.SetActive(false);
+                        rendererObj.SetActive(true);
+                    }
+                    
+                    // Force material refresh
+                    if (renderer.material != null)
+                    {
+                        Material mat = renderer.material;
+                        renderer.material = null;
+                        renderer.material = mat;
+                    }
+                    
+                    // Ensure the renderer is in the correct layer
+                    rendererObj.layer = robot.gameObject.layer;
+                }
+                
+                Debug.Log($"🤖 Robot {i} ({robot.name}) moved to spawn point: {robotSpawnPos}");
+                Debug.Log($"  - GameObject.activeSelf: {robot.gameObject.activeSelf}");
+                Debug.Log($"  - GameObject.activeInHierarchy: {robot.gameObject.activeInHierarchy}");
+                Debug.Log($"  - Renderer count: {renderers.Length}");
+                foreach (var renderer in renderers)
+                {
+                    Debug.Log($"    * {renderer.name}: enabled={renderer.enabled}, visible={renderer.isVisible}");
+                }
+            }
+        }
+        
+        Debug.Log($"✅ Successfully moved {deployedRobots.Count} robots to spawn point at {spawnPos}");
+    }
+    
+    /// <summary>
     /// Called when a robot completes its recall
     /// </summary>
     public void OnRobotRecalled(Robot robot)
@@ -546,10 +780,10 @@ public class RobotManager : MonoBehaviour
             robot.SetDeployed(false);
             robot.transform.position = robotSpawnPoint.position;
             
-            // Reactivate robot for future deployment
-            robot.gameObject.SetActive(true);
+            // Deactivate robot when collected (robots should be hidden when collected)
+            robot.gameObject.SetActive(false);
             
-            Debug.Log($"Robot {robot.GetInstanceID()} recalled successfully!");
+            Debug.Log($"Robot {robot.GetInstanceID()} recalled successfully! Collected robots count: {collectedRobots.Count}");
             
             // Notify systems about robot count change
             OnRobotCountChanged?.Invoke(collectedRobots.Count);
@@ -559,7 +793,7 @@ public class RobotManager : MonoBehaviour
             // Check if all robots are recalled
             if (deployedRobots.Count == 0)
             {
-                Debug.Log("All robots recalled successfully!");
+                Debug.Log($"All robots recalled successfully! Total collected: {collectedRobots.Count}");
             }
         }
     }

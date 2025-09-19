@@ -19,6 +19,12 @@ public class SettingsPanel : MonoBehaviour
     public Sprite playIcon; // Start ikonunu temsil eder
     public Sprite stopIcon; // Stop ikonunu temsil eder
     
+    [Header("General Audio")]
+    public Slider masterVolumeSlider;
+    public TextMeshProUGUI masterValueText;
+    public Slider sfxVolumeSlider;
+    public TextMeshProUGUI sfxValueText;
+    
     [Header("Settings")]
     public bool startHidden = true;
     
@@ -36,10 +42,18 @@ public class SettingsPanel : MonoBehaviour
         // Buton eventlerini bağla
         SetupButtonEvents();
         
-        // Slider eventini bağla
+        // Slider eventlerini bağla
         if (musicVolumeSlider != null)
         {
             musicVolumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
+        }
+        if (masterVolumeSlider != null)
+        {
+            masterVolumeSlider.onValueChanged.AddListener(OnMasterSliderChanged);
+        }
+        if (sfxVolumeSlider != null)
+        {
+            sfxVolumeSlider.onValueChanged.AddListener(OnSfxSliderChanged);
         }
     }
     
@@ -60,21 +74,37 @@ public class SettingsPanel : MonoBehaviour
             
         if (musicVolumeSlider != null)
             musicVolumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
+        if (masterVolumeSlider != null)
+            masterVolumeSlider.onValueChanged.RemoveListener(OnMasterSliderChanged);
+        if (sfxVolumeSlider != null)
+            sfxVolumeSlider.onValueChanged.RemoveListener(OnSfxSliderChanged);
     }
     
     private void SetupButtonEvents()
     {
         if (closeButton != null)
+        {
             closeButton.onClick.AddListener(CloseSettings);
+            closeButton.onClick.AddListener(PlayUIButtonSound);
+        }
             
         if (musicToggleButton != null)
+        {
             musicToggleButton.onClick.AddListener(ToggleMusic);
+            musicToggleButton.onClick.AddListener(PlayUIButtonSound);
+        }
             
         if (previousTrackButton != null)
+        {
             previousTrackButton.onClick.AddListener(PreviousTrack);
+            previousTrackButton.onClick.AddListener(PlayUIButtonSound);
+        }
             
         if (nextTrackButton != null)
+        {
             nextTrackButton.onClick.AddListener(NextTrack);
+            nextTrackButton.onClick.AddListener(PlayUIButtonSound);
+        }
     }
     
     /// <summary>
@@ -93,6 +123,7 @@ public class SettingsPanel : MonoBehaviour
     {
         SetPanelVisibility(true);
         UpdateMusicUI();
+        UpdateGeneralAudioUI();
     }
     
     /// <summary>
@@ -119,16 +150,19 @@ public class SettingsPanel : MonoBehaviour
     {
         if (musicLibrary == null) return;
         
-        // Volume slider'ı güncelle
+        // Music volume (AudioSettingsManager varsa onu baz al)
+        float musicVol = musicLibrary != null ? musicLibrary.masterVolume : 1f;
+        if (AudioSettingsManager.Instance != null)
+        {
+            musicVol = AudioSettingsManager.Instance.musicVolume;
+        }
         if (musicVolumeSlider != null)
         {
-            musicVolumeSlider.value = musicLibrary.masterVolume;
+            musicVolumeSlider.value = musicVol;
         }
-        
-        // Volume text'i güncelle
         if (volumeValueText != null)
         {
-            volumeValueText.text = $"{Mathf.RoundToInt(musicLibrary.masterVolume * 100)}%";
+            volumeValueText.text = $"{Mathf.RoundToInt(musicVol * 100)}%";
         }
         
         // Müzik durumu text'ini güncelle
@@ -187,16 +221,44 @@ public class SettingsPanel : MonoBehaviour
     /// </summary>
     private void OnVolumeSliderChanged(float value)
     {
+        // Music slider: hem AudioSettingsManager'a hem MusicLibrary'ye uygula
+        if (AudioSettingsManager.Instance != null)
+            AudioSettingsManager.Instance.SetMusic(value);
         if (musicLibrary != null)
-        {
             musicLibrary.SetMasterVolume(value);
-        }
         
         // Volume text'i güncelle
         if (volumeValueText != null)
         {
             volumeValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
         }
+    }
+    
+    private void OnMasterSliderChanged(float value)
+    {
+        if (AudioSettingsManager.Instance != null)
+            AudioSettingsManager.Instance.SetMaster(value);
+        if (masterValueText != null)
+            masterValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
+    }
+    
+    private void OnSfxSliderChanged(float value)
+    {
+        if (AudioSettingsManager.Instance != null)
+            AudioSettingsManager.Instance.SetSfx(value);
+        if (sfxValueText != null)
+            sfxValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
+    }
+
+    private void UpdateGeneralAudioUI()
+    {
+        if (AudioSettingsManager.Instance == null) return;
+        float master = AudioSettingsManager.Instance.masterVolume;
+        float sfx = AudioSettingsManager.Instance.sfxVolume;
+        if (masterVolumeSlider != null) masterVolumeSlider.value = master;
+        if (sfxVolumeSlider != null) sfxVolumeSlider.value = sfx;
+        if (masterValueText != null) masterValueText.text = $"{Mathf.RoundToInt(master * 100)}%";
+        if (sfxValueText != null) sfxValueText.text = $"{Mathf.RoundToInt(sfx * 100)}%";
     }
     
     /// <summary>
@@ -241,6 +303,17 @@ public class SettingsPanel : MonoBehaviour
     public bool IsPanelOpen()
     {
         return isPanelOpen;
+    }
+    
+    /// <summary>
+    /// UI buton sesi çalar
+    /// </summary>
+    private void PlayUIButtonSound()
+    {
+        if (SfxManager.Instance != null)
+        {
+            SfxManager.Instance.PlayUISfx(0); // ButtonPress sesi (index 0)
+        }
     }
     
     /// <summary>

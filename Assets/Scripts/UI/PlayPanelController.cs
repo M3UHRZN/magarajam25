@@ -56,6 +56,7 @@ public class PlayPanelController : MonoBehaviour
 
     private void OnPrimaryClick()
     {
+        PlayUIButtonSound();
         bool hasSave = SaveManager.HasSave();
         if (!hasSave)
         {
@@ -75,12 +76,14 @@ public class PlayPanelController : MonoBehaviour
 
     private void OpenLevels()
     {
+        PlayUIButtonSound();
         if (levelsPanel != null) levelsPanel.SetActive(true);
         BuildLevelsList();
     }
 
     private void ClosePanel()
     {
+        PlayUIButtonSound();
         gameObject.SetActive(false);
     }
 
@@ -105,19 +108,57 @@ public class PlayPanelController : MonoBehaviour
             bool unlocked = (i + 1) <= highest;
             if (txt != null)
             {
-                txt.text = unlocked ? $"Bölüm {i + 1}" : $"Bölüm {i + 1} (Kilitli)";
+                txt.text = unlocked ? $"Seviye {i + 1}" : $"Seviye {i + 1} (Kilitli)";
             }
 
             btn.interactable = unlocked;
             int capturedIndex = i;
-            btn.onClick.AddListener(() => LoadSceneSafe(levelSceneNames[capturedIndex]));
+            btn.onClick.AddListener(() => {
+                PlayUIButtonSound();
+                LoadSceneSafe(levelSceneNames[capturedIndex]);
+            });
         }
     }
 
     private void LoadSceneSafe(string sceneName)
     {
         if (string.IsNullOrEmpty(sceneName)) return;
+        
+        // Seviye müziği başlat (eğer MusicLibrary varsa)
+        if (MusicLibrary.Instance != null)
+        {
+            // Sahne adına göre seviye müziği seç
+            if (sceneName.Contains("Level1") || sceneName.Contains("Seviye1"))
+            {
+                MusicLibrary.Instance.PlayLevelMusic(0); // Seviye 1 müziği
+            }
+            else if (sceneName.Contains("Level2") || sceneName.Contains("Seviye2"))
+            {
+                MusicLibrary.Instance.PlayLevelMusic(1); // Seviye 2 müziği
+            }
+            else if (sceneName.Contains("Level3") || sceneName.Contains("Seviye3"))
+            {
+                MusicLibrary.Instance.PlayLevelMusic(2); // Seviye 3 müziği
+            }
+            else
+            {
+                // Bilinmeyen sahne için varsayılan seviye müziği
+                MusicLibrary.Instance.PlayLevelMusic(0);
+            }
+        }
+        
         SceneManager.LoadScene(sceneName);
+    }
+    
+    /// <summary>
+    /// UI buton sesi çalar
+    /// </summary>
+    private void PlayUIButtonSound()
+    {
+        if (SfxManager.Instance != null)
+        {
+            SfxManager.Instance.PlayUISfx(0); // ButtonPress sesi (index 0)
+        }
     }
 }
 

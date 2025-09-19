@@ -33,11 +33,7 @@ public class StartMenuController : MonoBehaviour
         if (exitButton != null)
             exitButton.onClick.AddListener(ExitGame);
             
-        // Müziği başlat
-        if (musicLibrary != null)
-        {
-            musicLibrary.PlayTrack(0); // İlk müziği çal
-        }
+        // Müzik MusicLibrary'de autoPlay ile otomatik başlar
         
         // Settings panel'e music library referansını ver
         if (settingsPanel != null && musicLibrary != null)
@@ -71,6 +67,7 @@ public class StartMenuController : MonoBehaviour
     public void StartGame()
     {
         Debug.Log("Oyna paneli açılıyor...");
+        PlayUIButtonSound();
         if (playPanel != null)
         {
             playPanel.SetActive(true);
@@ -83,6 +80,7 @@ public class StartMenuController : MonoBehaviour
     public void OpenSettings()
     {
         Debug.Log("Ayarlar açılıyor...");
+        PlayUIButtonSound();
         
         if (settingsPanel != null)
         {
@@ -100,6 +98,7 @@ public class StartMenuController : MonoBehaviour
     public void ExitGame()
     {
         Debug.Log("Oyun kapatılıyor...");
+        PlayUIButtonSound();
         
         #if UNITY_EDITOR
             // Unity Editor'da oynatma modunu durdur
@@ -108,5 +107,16 @@ public class StartMenuController : MonoBehaviour
             // Build edilmiş oyunda uygulamayı kapat
             Application.Quit();
         #endif
+    }
+    
+    /// <summary>
+    /// UI buton sesi çalar
+    /// </summary>
+    private void PlayUIButtonSound()
+    {
+        if (SfxManager.Instance != null)
+        {
+            SfxManager.Instance.PlayUISfx(0); // ButtonPress sesi (index 0)
+        }
     }
 }

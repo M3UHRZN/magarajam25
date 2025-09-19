@@ -130,6 +130,7 @@ public class PlayerController : MonoBehaviour
         CheckGrounded();
         UpdateMovement();
         UpdateState();
+        UpdateAnimator();
     }
     
     private void FixedUpdate()
@@ -561,7 +562,27 @@ public class PlayerController : MonoBehaviour
     {
         currentState = newState;
         OnStateChanged?.Invoke(currentState);
+        UpdateAnimator();
         Debug.Log($"Player state changed to: {currentState}");
+    }
+    
+    /// <summary>
+    /// Animator parametrelerini güncelle
+    /// </summary>
+    private void UpdateAnimator()
+    {
+        if (animator == null) return;
+        
+        // Temel parametreler
+        animator.SetBool("IsGrounded", isGrounded);
+        animator.SetFloat("VelocityY", rb.linearVelocity.y);
+        animator.SetFloat("Speed", Mathf.Abs(moveInput.x));
+        
+        // State parametreleri
+        animator.SetBool("IsIdle", currentState == PlayerState.Idle);
+        animator.SetBool("IsRunning", currentState == PlayerState.Run);
+        animator.SetBool("IsJumping", currentState == PlayerState.Jump);
+        animator.SetBool("IsFalling", currentState == PlayerState.Fall);
     }
     
     #endregion

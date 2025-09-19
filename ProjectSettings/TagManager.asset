@@ -3,7 +3,9 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Moveable
+  - Robot
   layers:
   - Default
   - TransparentFX
@@ -11,10 +13,12 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
+  - Player
+  - Robot
   - Ground
   - Interactables
+  - Obstacles
+  - Chip
   - 
   - 
   - 
@@ -34,21 +38,10 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - UI obj
   - 
   m_SortingLayers:
   - name: Default
     uniqueID: 0
-    locked: 0
-  - name: BackGround
-    uniqueID: 3104070537
-    locked: 0
-  - name: MiddleGround
-    uniqueID: 3204781037
-    locked: 0
-  - name: FrontGround
-    uniqueID: 1114724055
     locked: 0
   m_RenderingLayers:
   - Default

@@ -9,7 +9,13 @@ public class StartMenuController : MonoBehaviour
     public UnityEngine.UI.Button exitButton;
     
     [Header("Settings")]
-    public string gameSceneName = "StartMenu"; // Oyun sahnesinin adı
+    public string gameSceneName = "SampleScene"; // Oyun sahnesinin adı
+    
+    [Header("Music")]
+    public MusicLibrary musicLibrary;
+    
+    [Header("Settings Panel")]
+    public SettingsPanel settingsPanel;
     
     private void Start()
     {
@@ -22,6 +28,18 @@ public class StartMenuController : MonoBehaviour
             
         if (exitButton != null)
             exitButton.onClick.AddListener(ExitGame);
+            
+        // Müziği başlat
+        if (musicLibrary != null)
+        {
+            musicLibrary.PlayTrack(0); // İlk müziği çal
+        }
+        
+        // Settings panel'e music library referansını ver
+        if (settingsPanel != null && musicLibrary != null)
+        {
+            settingsPanel.SetMusicLibrary(musicLibrary);
+        }
     }
     
     private void OnDestroy()
@@ -62,11 +80,14 @@ public class StartMenuController : MonoBehaviour
     {
         Debug.Log("Ayarlar açılıyor...");
         
-        // Burada ayarlar menüsünü açabilirsiniz
-        // Örnek: SettingsPanel.SetActive(true);
-        
-        // Şimdilik sadece log yazdırıyoruz
-        // Gerçek implementasyon için ayarlar panelini aktif edebilirsiniz
+        if (settingsPanel != null)
+        {
+            settingsPanel.OpenSettings();
+        }
+        else
+        {
+            Debug.LogWarning("SettingsPanel referansı bulunamadı! Lütfen Inspector'da ayarlayın.");
+        }
     }
     
     /// <summary>

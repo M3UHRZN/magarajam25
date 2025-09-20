@@ -3310,12 +3310,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Eme\u011Fi Ge\xE7enler\n\nTak\u0131m Lideri\nMetin Enes Ufuk\n\nOyun Tasar\u0131mc\u0131s\u0131\nFurkan
-    Karata\u015F\n\nYaz\u0131l\u0131m Geli\u015Ftiricileri\nMetin Enes Ufuk\nArda
-    Cihat Karahan\n\nKonsept Sanat\xE7\u0131s\u0131\nNil Tabak\n\nBa\u015F \xC7izer\nCengiz
-    Erg\xFCle\xE7\n\nBa\u015F Animat\xF6r\nZeynep\n\nSes ve M\xFCzik\nEmre \xC7elik\n\nMa\u011Fara
-    Jam 2025\n\n\xD6zel Te\u015Fekk\xFCr\nAdams\u0131n \xC7atay\n\nOyunumuzu oynad\u0131\u011F\u0131n\u0131z
-    i\xE7in te\u015Fekk\xFCrler"
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6206,12 +6201,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   creditsText: {fileID: 637558100}
-  creditsContent: "Eme\u011Fi Ge\xE7enler\n\nTak\u0131m Lideri\nMetin Enes Ufuk\n\nOyun
-    Tasar\u0131mc\u0131s\u0131\nFurkan Karata\u015F\n\nYaz\u0131l\u0131m Geli\u015Ftiricileri\nMetin
-    Enes Ufuk\nArda Cihat Karahan\n\nKonsept Sanat\xE7\u0131s\u0131\nNil Tabak\n\nBa\u015F
-    \xC7izer\nCengiz Erg\xFCle\xE7\n\nBa\u015F Animat\xF6r\nZeynep\n\nSes ve M\xFCzik\nEmre
-    \xC7elik\n\nMa\u011Fara Jam 2025\n\n\xD6zel Te\u015Fekk\xFCr\nAdams\u0131n \xC7atay\n\nOyunumuzu
-    oynad\u0131\u011F\u0131n\u0131z i\xE7in te\u015Fekk\xFCrler"
+  creditsContent: 'Emegi Gecenler
+
+
+    Takim Lideri
+
+    Metin Enes Ufuk
+
+
+    Oyun
+    Tasarimcisi
+
+    Furkan Karatas
+
+
+    Yazilim Gelistiricileri
+
+    Metin Enes
+    Ufuk
+
+    Arda Cihat Karahan
+
+
+    Konsept Sanatcisi
+
+    Nil Tabak
+
+
+    Bas
+    Cizer
+
+    Cengiz Ergulec
+
+
+    Bas Animator
+
+    Zeynep
+
+
+    Ses ve Muzik
+
+    Emre
+    Celik
+
+
+    Magara Jam 2025
+
+
+    Ozel Tesekkur
+
+    Adamsin Catay
+
+
+    Oyunumuza
+    zaman ayirdiginiz icin tesekkurler'
   scrollSpeed: 250
   waitTimeAtEnd: 5
   mainMenuSceneName: StartMenu
@@ -8950,7 +8993,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   parallaxFactor: 0.9
   maxDistanceX: 2
-  maxDistanceY: 50
+  maxDistanceY: 10
   smoothTime: 0.3
   enableX: 1
   enableY: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: A 1
   m_EditorClassIdentifier: 
   cardName: "Ya\u015Fas\u0131n Sonsuz G\xFC\xE7!"
-  cardImage: {fileID: -855298285791758126, guid: 637a234deb140c94b9ba3913f8358b82, type: 3}
+  cardImage: {fileID: 21300000, guid: b4e489688dc65ca4ba72ff82794f197a, type: 3}
   cardText: "2029 \u2013 D\xFCnyan\u0131n en b\xFCy\xFCk n\xFCkleer tesisi a\xE7\u0131ld\u0131.
     Halk co\u015Fkuyla kutluyor;\r\ndevlet bu g\xFCc\xFC teknolojik ilerleme ve cayd\u0131r\u0131c\u0131
     bir silah olarak sunuyordu. Kimse bilmiyordu ki, bu y\u0131k\u0131c\u0131 enerji

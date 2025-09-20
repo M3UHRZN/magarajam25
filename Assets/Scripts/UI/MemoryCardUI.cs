@@ -126,7 +126,7 @@ public class MemoryCardUI : MonoBehaviour
         if (cardImage != null && cardData.cardImage != null)
         {
             cardImage.sprite = cardData.cardImage;
-            cardImage.preserveAspect = true; // Preserve Aspect'i aktif et
+            cardImage.preserveAspect = false; // Preserve Aspect'i kapat
             
             // Görsel animasyonunu başlat
             if (useImageAnimation)

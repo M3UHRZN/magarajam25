@@ -1,16 +1,14 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class CreditsPanel : MonoBehaviour
 {
-    [Header("Panel References")]
-    public Button closeButton;
-    public ScrollRect scrollRect;
+    [Header("Credits Text")]
     public TextMeshProUGUI creditsText;
     
     [Header("Credits Content")]
-    [TextArea(10, 20)]
+    [TextArea(15, 25)]
     public string creditsContent = @"
 🎮 OYUN GELİŞTİRİCİLERİ 🎮
 
@@ -45,77 +43,69 @@ Magara Jam 2025
 Oynadığınız için teşekkürler! ❤️
     ";
     
-    [Header("Settings")]
-    public bool startHidden = true;
-    public float scrollSpeed = 50f;
-    public bool autoScroll = false;
+    [Header("Animation Settings")]
+    public float scrollSpeed = 30f; // Piksel/saniye
+    public float waitTimeAtEnd = 2f; // Sonunda bekleme süresi (saniye)
+    public string mainMenuSceneName = "StartMenu"; // Ana menü sahne adı
     
-    private bool isPanelOpen = false;
+    private bool isCreditsPlaying = false;
+    private float startY;
+    private float endY;
+    private RectTransform textRectTransform;
+    private float creditsHeight;
+    private float screenHeight;
     
     private void Start()
     {
         // Panel'i başlangıçta gizle
-        if (startHidden)
-        {
-            SetPanelVisibility(false);
-        }
+        gameObject.SetActive(false);
         
         // Credits text'ini ayarla
         if (creditsText != null && !string.IsNullOrEmpty(creditsContent))
         {
             creditsText.text = creditsContent;
+            textRectTransform = creditsText.rectTransform;
         }
         
-        // Close button eventini bağla
-        if (closeButton != null)
-        {
-            closeButton.onClick.AddListener(CloseCredits);
-        }
+        // Ekran yüksekliğini al
+        screenHeight = Screen.height;
     }
     
     private void OnDestroy()
     {
-        // Event listener'ı temizle
-        if (closeButton != null)
-        {
-            closeButton.onClick.RemoveListener(CloseCredits);
-        }
+        // Temizlik gerekli değil
     }
     
     private void Update()
     {
-        if (!isPanelOpen) return;
+        if (!isCreditsPlaying) return;
         
-        // ESC tuşu ile paneli kapat
+        // ESC tuşu ile ana menüye dön
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            CloseCredits();
+            ReturnToMainMenu();
         }
         
-        // Otomatik scroll
-        if (autoScroll && scrollRect != null)
+        // Credits text'ini yukarı doğru hareket ettir
+        if (textRectTransform != null)
         {
-            float newPosition = scrollRect.verticalNormalizedPosition + (scrollSpeed * Time.deltaTime / 1000f);
-            scrollRect.verticalNormalizedPosition = Mathf.Clamp01(newPosition);
+            float currentY = textRectTransform.anchoredPosition.y;
+            float newY = currentY + (scrollSpeed * Time.deltaTime);
+            textRectTransform.anchoredPosition = new Vector2(textRectTransform.anchoredPosition.x, newY);
             
-            // Scroll sonuna geldiğinde başa dön
-            if (scrollRect.verticalNormalizedPosition >= 1f)
+            // Debug bilgisi (ilk 5 saniye)
+            if (Time.timeSinceLevelLoad < 5f)
             {
-                scrollRect.verticalNormalizedPosition = 0f;
+                Debug.Log($"Credits Y Position: {currentY:F1} -> {newY:F1}");
             }
-        }
-        
-        // Manuel scroll kontrolleri
-        if (Input.GetKey(KeyCode.UpArrow) && scrollRect != null)
-        {
-            float newPosition = scrollRect.verticalNormalizedPosition + (scrollSpeed * 2 * Time.deltaTime / 1000f);
-            scrollRect.verticalNormalizedPosition = Mathf.Clamp01(newPosition);
-        }
-        
-        if (Input.GetKey(KeyCode.DownArrow) && scrollRect != null)
-        {
-            float newPosition = scrollRect.verticalNormalizedPosition - (scrollSpeed * 2 * Time.deltaTime / 1000f);
-            scrollRect.verticalNormalizedPosition = Mathf.Clamp01(newPosition);
+            
+            // Text'in sonu ekranın üstünden geçtiyse ana menüye dön
+            float endCondition = creditsHeight + screenHeight;
+            if (currentY > endCondition)
+            {
+                Debug.Log($"Credits sona erdi! Current Y: {currentY}, End Condition: {endCondition}");
+                StartCoroutine(WaitAndReturnToMainMenu());
+            }
         }
     }
     
@@ -124,31 +114,55 @@ Oynadığınız için teşekkürler! ❤️
     /// </summary>
     public void OpenCredits()
     {
-        SetPanelVisibility(true);
-        
-        // Scroll'u başa al
-        if (scrollRect != null)
+        if (creditsText == null)
         {
-            scrollRect.verticalNormalizedPosition = 0f;
+            Debug.LogError("CreditsText bulunamadı!");
+            return;
         }
+        
+        gameObject.SetActive(true);
+        isCreditsPlaying = true;
+        
+        // Text'i ayarla
+        textRectTransform = creditsText.rectTransform;
+        
+        // Text boyutunu zorla hesapla
+        creditsText.ForceMeshUpdate();
+        creditsHeight = creditsText.preferredHeight;
+        
+        // Ekran yüksekliğini yeniden al
+        if (screenHeight <= 0)
+        {
+            screenHeight = Screen.height;
+        }
+        
+        // Text'i ekranın altına yerleştir
+        startY = -screenHeight;
+        textRectTransform.anchoredPosition = new Vector2(0, startY);
+        
+        Debug.Log($"Credits başladı! Screen Height: {screenHeight}, Credits Height: {creditsHeight}, Start Y: {startY}");
     }
     
     /// <summary>
-    /// Credits panelini kapatır
+    /// Ana menüye dön
     /// </summary>
-    public void CloseCredits()
+    public void ReturnToMainMenu()
     {
-        PlayUIButtonSound();
-        SetPanelVisibility(false);
+        isCreditsPlaying = false;
+        gameObject.SetActive(false);
+        
+        // Ana menü sahnesine geç
+        SceneManager.LoadScene(mainMenuSceneName);
     }
     
     /// <summary>
-    /// Panel görünürlüğünü ayarlar
+    /// Bekle ve ana menüye dön
     /// </summary>
-    private void SetPanelVisibility(bool visible)
+    private System.Collections.IEnumerator WaitAndReturnToMainMenu()
     {
-        isPanelOpen = visible;
-        gameObject.SetActive(visible);
+        isCreditsPlaying = false;
+        yield return new WaitForSeconds(waitTimeAtEnd);
+        ReturnToMainMenu();
     }
     
     /// <summary>
@@ -164,29 +178,36 @@ Oynadığınız için teşekkürler! ❤️
     }
     
     /// <summary>
-    /// Otomatik scroll'u aç/kapat
+    /// Credits oynatılıyor mu kontrol eder
     /// </summary>
-    public void ToggleAutoScroll()
+    public bool IsCreditsPlaying()
     {
-        autoScroll = !autoScroll;
+        return isCreditsPlaying;
     }
     
     /// <summary>
-    /// Panel açık mı kontrol eder
+    /// Credits durumunu kontrol et (Debug için)
     /// </summary>
-    public bool IsPanelOpen()
+    [ContextMenu("Debug Credits Status")]
+    public void DebugCreditsStatus()
     {
-        return isPanelOpen;
-    }
-    
-    /// <summary>
-    /// UI buton sesi çalar
-    /// </summary>
-    private void PlayUIButtonSound()
-    {
-        if (SfxManager.Instance != null)
+        Debug.Log("=== CREDITS DEBUG ===");
+        Debug.Log($"Credits Text: {(creditsText != null ? "Var" : "YOK!")}");
+        Debug.Log($"Text RectTransform: {(textRectTransform != null ? "Var" : "YOK!")}");
+        Debug.Log($"Is Credits Playing: {isCreditsPlaying}");
+        Debug.Log($"GameObject Active: {gameObject.activeInHierarchy}");
+        Debug.Log($"Screen Height: {screenHeight}");
+        Debug.Log($"Credits Height: {creditsHeight}");
+        Debug.Log($"Scroll Speed: {scrollSpeed}");
+        
+        if (textRectTransform != null)
         {
-            SfxManager.Instance.PlayUISfx(0); // ButtonPress sesi (index 0)
+            Debug.Log($"Text Position: {textRectTransform.anchoredPosition}");
+        }
+        
+        if (creditsText != null)
+        {
+            Debug.Log($"Text Content Length: {creditsText.text.Length}");
         }
     }
 }

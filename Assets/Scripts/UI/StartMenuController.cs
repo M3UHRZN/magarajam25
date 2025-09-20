@@ -23,7 +23,7 @@ public class StartMenuController : MonoBehaviour
     public GameObject playPanel; // Oyna paneli (kapalı başlasın)
     
     [Header("Credits Panel")]
-    public GameObject creditsPanel; // Credits paneli (kapalı başlasın)
+    public CreditsPanel creditsPanel; // Credits paneli (kapalı başlasın)
 
     private void Start()
     {
@@ -112,7 +112,7 @@ public class StartMenuController : MonoBehaviour
         
         if (creditsPanel != null)
         {
-            creditsPanel.SetActive(true);
+            creditsPanel.OpenCredits();
         }
         else
         {

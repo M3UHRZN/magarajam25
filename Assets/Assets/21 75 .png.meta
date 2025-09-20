@@ -112,10 +112,10 @@ TextureImporter:
       name: 21 75 _0
       rect:
         serializedVersion: 2
-        x: 32
-        y: 39
-        width: 984
-        height: 983
+        x: 2
+        y: 540
+        width: 1041
+        height: 540
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -126,6 +126,28 @@ TextureImporter:
       bones: []
       spriteID: 1631b44a8ceb97c10800000000000000
       internalID: 2051880874203091809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 21 75 _1
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 0
+        width: 1042
+        height: 540
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 919ce8748c4bf874689d4900da536e20
+      internalID: -5044224428661060469
       vertices: []
       indices: 
       edges: []
@@ -146,8 +168,6 @@ TextureImporter:
     nameFileIdTable:
       21 75 _0: 2051880874203091809
       21 75 _1: -5044224428661060469
-      21 75 _2: 4969777178266456078
-      21 75 _3: -5796282795596514662
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

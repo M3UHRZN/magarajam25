@@ -44,7 +44,7 @@ public class ParallaxLayer : MonoBehaviour
         if (targetCamera != null)
             _lastCameraPosition = targetCamera.position;
     }
-
+    
     private void LateUpdate()
     {
         if (useMouseParallax)

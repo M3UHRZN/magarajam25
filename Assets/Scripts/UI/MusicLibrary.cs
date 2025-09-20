@@ -1,58 +1,142 @@
 using UnityEngine;
 using UnityEngine.Audio;
 
-[System.Serializable]
-public class MusicTrack
-{
-    public string trackName;
-    public AudioClip audioClip;
-    public bool loop = true;
-    [Range(0f, 1f)]
-    public float volume = 1f;
-}
-
+/// <summary>
+/// Basit müzik yöneticisi - tek müzik dosyası oyun boyunca çalar
+/// </summary>
 public class MusicLibrary : MonoBehaviour
 {
     public static MusicLibrary Instance { get; private set; }
 
     [Header("Audio Settings")]
+    [Tooltip("Oyun boyunca çalacak müzik dosyası")]
+    public AudioClip gameMusic;
+    
+    [Tooltip("AudioSource component")]
     public AudioSource audioSource;
+    
+    [Tooltip("Müzik mixer grubu (opsiyonel)")]
     public AudioMixerGroup musicMixerGroup;
-    
-    [Header("Music Tracks")]
-    public MusicTrack[] musicTracks;
-    
-    [Header("Level Music")]
-    public MusicTrack[] levelMusicTracks; // Seviye müzikleri
-    public MusicTrack[] loadingMusicTracks; // Yükleme ekranı müzikleri
-    
-    [Header("Current Track")]
-    public int currentTrackIndex = 0;
-    public bool isPlaying = false;
     
     [Header("Settings")]
     [Range(0f, 1f)]
-    public float masterVolume = 1f;
+    [Tooltip("Müzik ses seviyesi")]
+    public float musicVolume = 1f;
+    
+    [Tooltip("Oyun başladığında otomatik çal")]
     public bool autoPlay = true;
-    public bool dontDestroyOnLoad = true; // Sahne değişimlerinde korun
+    
+    [Tooltip("Sahne değişimlerinde müzik devam etsin")]
+    public bool dontDestroyOnLoad = true;
+    
+    [Tooltip("Müzik döngüde çalsın")]
+    public bool loop = false;
+    
+    // State
+    private bool isPlaying = false;
     
     private void Awake()
     {
         // Singleton pattern - sahne değişimlerinde korun
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
-            return;
+            // Eğer müzik çalıyorsa, yeni instance'ı yok et
+            if (Instance.IsPlaying())
+            {
+                Debug.Log("🔧 MusicLibrary: Müzik zaten çalıyor, yeni instance yok ediliyor");
+                Destroy(gameObject);
+                return;
+            }
+            else
+            {
+                // Eski instance'ı yok et, yeni instance'ı kullan
+                Destroy(Instance.gameObject);
+            }
         }
         Instance = this;
         
         if (dontDestroyOnLoad)
         {
             DontDestroyOnLoad(gameObject);
+            Debug.Log("🔧 MusicLibrary: Sahne değişimlerinde korunacak");
         }
     }
 
     private void Start()
+    {
+        SetupAudioSource();
+        
+        // AudioSettingsManager'dan volume değişikliklerini dinle
+        if (AudioSettingsManager.Instance != null)
+        {
+            AudioSettingsManager.Instance.OnMasterVolumeChanged += OnMasterVolumeChanged;
+            AudioSettingsManager.Instance.OnMusicVolumeChanged += OnMusicVolumeChanged;
+            Debug.Log("🔧 MusicLibrary: AudioSettingsManager event'leri bağlandı");
+        }
+        else
+        {
+            Debug.LogWarning("🔧 MusicLibrary: AudioSettingsManager bulunamadı!");
+        }
+        
+        // Müziği çal
+        if (autoPlay && gameMusic != null)
+        {
+            PlayMusic();
+        }
+    }
+    
+    private void Update()
+    {
+        // Müzik bittiğinde tekrar başlat
+        if (isPlaying && audioSource != null && !audioSource.isPlaying && !loop)
+        {
+            Debug.Log("🔄 MusicLibrary: Müzik bitti, tekrar başlatılıyor");
+            PlayMusic();
+        }
+        
+        // Sahne değişimlerinde müziğin devam ettiğinden emin ol
+        if (isPlaying && audioSource != null && !audioSource.isPlaying && audioSource.clip != null)
+        {
+            Debug.Log("🔧 MusicLibrary: Müzik durmuş, yeniden başlatılıyor");
+            audioSource.Play();
+        }
+    }
+    
+    private void OnDestroy()
+    {
+        // Event listener'ları temizle
+        if (AudioSettingsManager.Instance != null)
+        {
+            AudioSettingsManager.Instance.OnMasterVolumeChanged -= OnMasterVolumeChanged;
+            AudioSettingsManager.Instance.OnMusicVolumeChanged -= OnMusicVolumeChanged;
+        }
+        
+        Debug.Log("🔧 MusicLibrary: Destroy edildi");
+    }
+    
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        // Uygulama duraklatıldığında müziği duraklat
+        if (pauseStatus)
+        {
+            if (audioSource != null && audioSource.isPlaying)
+            {
+                audioSource.Pause();
+                Debug.Log("⏸️ MusicLibrary: Uygulama duraklatıldı, müzik duraklatıldı");
+            }
+        }
+        else
+        {
+            // Uygulama devam ettirildiğinde müziği devam ettir
+            if (audioSource != null && isPlaying)
+            {
+                audioSource.UnPause();
+                Debug.Log("▶️ MusicLibrary: Uygulama devam ettirildi, müzik devam ettirildi");
+            }
+        }
+    }
+    
+    private void SetupAudioSource()
     {
         // AudioSource'u ayarla
         if (audioSource == null)
@@ -66,92 +150,67 @@ public class MusicLibrary : MonoBehaviour
         
         // AudioSource ayarları
         audioSource.playOnAwake = false;
-        audioSource.loop = false; // Manuel kontrol için
+        audioSource.loop = loop;
+        audioSource.clip = gameMusic;
         
         if (musicMixerGroup != null)
         {
             audioSource.outputAudioMixerGroup = musicMixerGroup;
         }
         
-        // AudioSettingsManager'dan master volume değişikliklerini dinle
-        if (AudioSettingsManager.Instance != null)
-        {
-            AudioSettingsManager.Instance.OnMasterVolumeChanged += OnMasterVolumeChanged;
-            AudioSettingsManager.Instance.OnMusicVolumeChanged += OnMusicVolumeChanged;
-        }
-        
-        // İlk müziği çal
-        if (autoPlay && musicTracks.Length > 0)
-        {
-            PlayTrack(0);
-        }
-    }
-    
-    private void OnDestroy()
-    {
-        // Event listener'ları temizle
-        if (AudioSettingsManager.Instance != null)
-        {
-            AudioSettingsManager.Instance.OnMasterVolumeChanged -= OnMasterVolumeChanged;
-            AudioSettingsManager.Instance.OnMusicVolumeChanged -= OnMusicVolumeChanged;
-        }
+        UpdateAudioSourceVolume();
     }
     
     private void OnMasterVolumeChanged(float masterVol)
     {
+        Debug.Log($"🔊 MusicLibrary: Master volume değişti: {masterVol:F2}");
         UpdateAudioSourceVolume();
     }
     
     private void OnMusicVolumeChanged(float musicVol)
     {
+        Debug.Log($"🔊 MusicLibrary: Music volume değişti: {musicVol:F2}");
         UpdateAudioSourceVolume();
     }
     
     private void UpdateAudioSourceVolume()
     {
-        if (audioSource == null || audioSource.clip == null) return;
+        if (audioSource == null) return;
         
         float masterVol = AudioSettingsManager.Instance != null ? AudioSettingsManager.Instance.masterVolume : 1f;
-        float musicVol = AudioSettingsManager.Instance != null ? AudioSettingsManager.Instance.musicVolume : masterVolume;
+        float musicVol = AudioSettingsManager.Instance != null ? AudioSettingsManager.Instance.musicVolume : musicVolume;
         
-        if (currentTrackIndex >= 0 && currentTrackIndex < musicTracks.Length)
-        {
-            MusicTrack currentTrack = musicTracks[currentTrackIndex];
-            audioSource.volume = currentTrack.volume * masterVol * musicVol;
-        }
+        audioSource.volume = musicVol * masterVol;
+        
+        Debug.Log($"🔊 MusicLibrary: Volume güncellendi - Master: {masterVol:F2}, Music: {musicVol:F2}, Final: {audioSource.volume:F2}");
     }
     
+    #region Public Interface
+    
     /// <summary>
-    /// Belirtilen indeksteki müziği çalar
+    /// Oyun müziğini çalar (baştan)
     /// </summary>
-    public void PlayTrack(int trackIndex)
+    public void PlayMusic()
     {
-        if (trackIndex < 0 || trackIndex >= musicTracks.Length)
+        if (gameMusic == null)
         {
-            Debug.LogWarning($"Geçersiz track indeksi: {trackIndex}");
+            Debug.LogWarning("🔧 MusicLibrary: Oyun müziği atanmamış!");
             return;
         }
         
-        MusicTrack track = musicTracks[trackIndex];
-        if (track.audioClip == null)
+        if (audioSource == null)
         {
-            Debug.LogWarning($"Track '{track.trackName}' için AudioClip bulunamadı!");
-            return;
+            SetupAudioSource();
         }
         
-        // Mevcut müziği durdur
-        StopMusic();
-        
-        // Yeni müziği ayarla ve çal
-        audioSource.clip = track.audioClip;
-        audioSource.loop = track.loop;
-        UpdateAudioSourceVolume(); // Master + Music volume'ları uygula
+        // Müziği her seferinde baştan başlat
+        audioSource.clip = gameMusic;
+        audioSource.loop = loop; // false = döngüde çalma
+        UpdateAudioSourceVolume();
         audioSource.Play();
         
-        currentTrackIndex = trackIndex;
         isPlaying = true;
-        
-        Debug.Log($"Müzik çalıyor: {track.trackName}");
+        Debug.Log($"🎵 MusicLibrary: Oyun müziği baştan başlatıldı - {gameMusic.name}");
     }
     
     /// <summary>
@@ -159,11 +218,12 @@ public class MusicLibrary : MonoBehaviour
     /// </summary>
     public void StopMusic()
     {
-        if (audioSource.isPlaying)
+        if (audioSource != null && audioSource.isPlaying)
         {
             audioSource.Stop();
         }
         isPlaying = false;
+        Debug.Log("🔇 MusicLibrary: Müzik durduruldu");
     }
     
     /// <summary>
@@ -171,51 +231,24 @@ public class MusicLibrary : MonoBehaviour
     /// </summary>
     public void TogglePause()
     {
+        if (audioSource == null) return;
+        
         if (audioSource.isPlaying)
         {
             audioSource.Pause();
             isPlaying = false;
+            Debug.Log("⏸️ MusicLibrary: Müzik duraklatıldı");
         }
         else
         {
             audioSource.UnPause();
             isPlaying = true;
+            Debug.Log("▶️ MusicLibrary: Müzik devam ettirildi");
         }
     }
     
     /// <summary>
-    /// Sonraki müziğe geçer
-    /// </summary>
-    public void NextTrack()
-    {
-        int nextIndex = (currentTrackIndex + 1) % musicTracks.Length;
-        PlayTrack(nextIndex);
-    }
-    
-    /// <summary>
-    /// Önceki müziğe geçer
-    /// </summary>
-    public void PreviousTrack()
-    {
-        int prevIndex = (currentTrackIndex - 1 + musicTracks.Length) % musicTracks.Length;
-        PlayTrack(prevIndex);
-    }
-    
-    /// <summary>
-    /// Master volume'u ayarlar
-    /// </summary>
-    public void SetMasterVolume(float volume)
-    {
-        masterVolume = Mathf.Clamp01(volume);
-        if (audioSource != null && audioSource.clip != null)
-        {
-            MusicTrack currentTrack = musicTracks[currentTrackIndex];
-            audioSource.volume = currentTrack.volume * masterVolume;
-        }
-    }
-    
-    /// <summary>
-    /// Müziği tamamen kapatır/açar
+    /// Müziği aç/kapat
     /// </summary>
     public void ToggleMusic()
     {
@@ -223,194 +256,53 @@ public class MusicLibrary : MonoBehaviour
         {
             StopMusic();
         }
-        else if (musicTracks.Length > 0)
+        else if (gameMusic != null)
         {
-            PlayTrack(currentTrackIndex);
+            PlayMusic();
         }
     }
     
     /// <summary>
-    /// Belirtilen isimdeki müziği bulur ve çalar
+    /// Müzik ses seviyesini ayarla
     /// </summary>
-    public void PlayTrackByName(string trackName)
+    public void SetMusicVolume(float volume)
     {
-        for (int i = 0; i < musicTracks.Length; i++)
-        {
-            if (musicTracks[i].trackName == trackName)
-            {
-                PlayTrack(i);
-                return;
-            }
-        }
-        Debug.LogWarning($"'{trackName}' isimli müzik bulunamadı!");
+        musicVolume = Mathf.Clamp01(volume);
+        UpdateAudioSourceVolume();
+        Debug.Log($"🔊 MusicLibrary: Müzik ses seviyesi {musicVolume:F2} olarak ayarlandı");
     }
     
     /// <summary>
-    /// Seviye müziğini çalar (index ile)
+    /// Müzik çalıyor mu?
+    /// </summary>
+    public bool IsPlaying()
+    {
+        return isPlaying && audioSource != null && audioSource.isPlaying;
+    }
+    
+    /// <summary>
+    /// Mevcut müzik bilgisini al
+    /// </summary>
+    public string GetCurrentMusicInfo()
+    {
+        if (!IsPlaying() || gameMusic == null)
+            return "Müzik çalmıyor";
+        
+        return $"Çalıyor: {gameMusic.name} (Loop: {loop}, Volume: {musicVolume:F2})";
+    }
+    
+    #endregion
+    
+    #region Backward Compatibility (PlayPanelController için)
+    
+    /// <summary>
+    /// Geriye uyumluluk için - seviye müziği çağrıldığında ana müziği çalar
     /// </summary>
     public void PlayLevelMusic(int levelIndex)
     {
-        if (levelMusicTracks != null && levelIndex >= 0 && levelIndex < levelMusicTracks.Length)
-        {
-            MusicTrack track = levelMusicTracks[levelIndex];
-            if (track.audioClip != null)
-            {
-                PlayMusicTrack(track);
-                Debug.Log($"Seviye müziği çalıyor: {track.trackName}");
-            }
-            else
-            {
-                Debug.LogWarning($"Seviye {levelIndex} için müzik dosyası bulunamadı!");
-            }
-        }
-        else
-        {
-            Debug.LogWarning($"Geçersiz seviye indeksi: {levelIndex}");
-        }
+        Debug.Log($"🔧 MusicLibrary: PlayLevelMusic({levelIndex}) çağrıldı - ana müzik çalınıyor");
+        PlayMusic();
     }
     
-    /// <summary>
-    /// Yükleme ekranı müziğini çalar (index ile)
-    /// </summary>
-    public void PlayLoadingMusic(int loadingIndex)
-    {
-        if (loadingMusicTracks != null && loadingIndex >= 0 && loadingIndex < loadingMusicTracks.Length)
-        {
-            MusicTrack track = loadingMusicTracks[loadingIndex];
-            if (track.audioClip != null)
-            {
-                PlayMusicTrack(track);
-                Debug.Log($"Yükleme müziği çalıyor: {track.trackName}");
-            }
-            else
-            {
-                Debug.LogWarning($"Yükleme {loadingIndex} için müzik dosyası bulunamadı!");
-            }
-        }
-        else
-        {
-            Debug.LogWarning($"Geçersiz yükleme indeksi: {loadingIndex}");
-        }
-    }
-    
-    /// <summary>
-    /// Rastgele yükleme müziği çalar
-    /// </summary>
-    public void PlayRandomLoadingMusic()
-    {
-        if (loadingMusicTracks != null && loadingMusicTracks.Length > 0)
-        {
-            int randomIndex = Random.Range(0, loadingMusicTracks.Length);
-            PlayLoadingMusic(randomIndex);
-        }
-        else
-        {
-            Debug.LogWarning("Yükleme müzikleri bulunamadı!");
-        }
-    }
-    
-    /// <summary>
-    /// Seviye müziğini isimle çalar
-    /// </summary>
-    public void PlayLevelMusicByName(string levelName)
-    {
-        if (levelMusicTracks != null)
-        {
-            for (int i = 0; i < levelMusicTracks.Length; i++)
-            {
-                if (levelMusicTracks[i].trackName == levelName)
-                {
-                    PlayLevelMusic(i);
-                    return;
-                }
-            }
-        }
-        Debug.LogWarning($"'{levelName}' isimli seviye müziği bulunamadı!");
-    }
-    
-    /// <summary>
-    /// Yükleme müziğini isimle çalar
-    /// </summary>
-    public void PlayLoadingMusicByName(string loadingName)
-    {
-        if (loadingMusicTracks != null)
-        {
-            for (int i = 0; i < loadingMusicTracks.Length; i++)
-            {
-                if (loadingMusicTracks[i].trackName == loadingName)
-                {
-                    PlayLoadingMusic(i);
-                    return;
-                }
-            }
-        }
-        Debug.LogWarning($"'{loadingName}' isimli yükleme müziği bulunamadı!");
-    }
-    
-    /// <summary>
-    /// Müzik track'ini çalar (genel metod)
-    /// </summary>
-    private void PlayMusicTrack(MusicTrack track)
-    {
-        if (track.audioClip == null)
-        {
-            Debug.LogWarning($"Track '{track.trackName}' için AudioClip bulunamadı!");
-            return;
-        }
-        
-        // Mevcut müziği durdur
-        StopMusic();
-        
-        // Yeni müziği ayarla ve çal
-        audioSource.clip = track.audioClip;
-        audioSource.loop = track.loop;
-        
-        // Volume hesapla
-        float masterVol = AudioSettingsManager.Instance != null ? AudioSettingsManager.Instance.masterVolume : 1f;
-        float musicVol = AudioSettingsManager.Instance != null ? AudioSettingsManager.Instance.musicVolume : masterVolume;
-        audioSource.volume = track.volume * masterVol * musicVol;
-        
-        audioSource.Play();
-        isPlaying = true;
-    }
-    
-    /// <summary>
-    /// Şu an çalan müzik türünü döndürür
-    /// </summary>
-    public string GetCurrentMusicType()
-    {
-        if (!isPlaying || audioSource.clip == null) return "Müzik Yok";
-        
-        string clipName = audioSource.clip.name;
-        
-        // Hangi kategoride olduğunu kontrol et
-        if (musicTracks != null)
-        {
-            foreach (var track in musicTracks)
-            {
-                if (track.audioClip != null && track.audioClip.name == clipName)
-                    return "Ana Müzik";
-            }
-        }
-        
-        if (levelMusicTracks != null)
-        {
-            foreach (var track in levelMusicTracks)
-            {
-                if (track.audioClip != null && track.audioClip.name == clipName)
-                    return "Seviye Müziği";
-            }
-        }
-        
-        if (loadingMusicTracks != null)
-        {
-            foreach (var track in loadingMusicTracks)
-            {
-                if (track.audioClip != null && track.audioClip.name == clipName)
-                    return "Yükleme Müziği";
-            }
-        }
-        
-        return "Bilinmeyen";
-    }
+    #endregion
 }

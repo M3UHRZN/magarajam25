@@ -17,7 +17,7 @@ public class PlayPanelController : MonoBehaviour
     public GameObject levelButtonPrefab; // TextMeshProUGUI ve Button içermeli
 
     [Header("Config")]
-    public string firstLevelScene = "SampleScene";
+    public string firstLevelScene = "Seviye 1";
     public string[] levelSceneNames; // Bölümler sekmesinde listelenecek sahneler
 
     private void OnEnable()

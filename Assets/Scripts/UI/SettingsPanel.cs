@@ -12,8 +12,6 @@ public class SettingsPanel : MonoBehaviour
     public Slider musicVolumeSlider;
     public TextMeshProUGUI volumeValueText;
     public Button musicToggleButton;
-    public Button previousTrackButton;
-    public Button nextTrackButton;
     public TextMeshProUGUI currentTrackText;
     public TextMeshProUGUI musicStatusText;
     public Sprite playIcon; // Start ikonunu temsil eder
@@ -66,12 +64,6 @@ public class SettingsPanel : MonoBehaviour
         if (musicToggleButton != null)
             musicToggleButton.onClick.RemoveListener(ToggleMusic);
             
-        if (previousTrackButton != null)
-            previousTrackButton.onClick.RemoveListener(PreviousTrack);
-            
-        if (nextTrackButton != null)
-            nextTrackButton.onClick.RemoveListener(NextTrack);
-            
         if (musicVolumeSlider != null)
             musicVolumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
         if (masterVolumeSlider != null)
@@ -92,18 +84,6 @@ public class SettingsPanel : MonoBehaviour
         {
             musicToggleButton.onClick.AddListener(ToggleMusic);
             musicToggleButton.onClick.AddListener(PlayUIButtonSound);
-        }
-            
-        if (previousTrackButton != null)
-        {
-            previousTrackButton.onClick.AddListener(PreviousTrack);
-            previousTrackButton.onClick.AddListener(PlayUIButtonSound);
-        }
-            
-        if (nextTrackButton != null)
-        {
-            nextTrackButton.onClick.AddListener(NextTrack);
-            nextTrackButton.onClick.AddListener(PlayUIButtonSound);
         }
     }
     
@@ -151,7 +131,7 @@ public class SettingsPanel : MonoBehaviour
         if (musicLibrary == null) return;
         
         // Music volume (AudioSettingsManager varsa onu baz al)
-        float musicVol = musicLibrary != null ? musicLibrary.masterVolume : 1f;
+        float musicVol = musicLibrary.musicVolume;
         if (AudioSettingsManager.Instance != null)
         {
             musicVol = AudioSettingsManager.Instance.musicVolume;
@@ -168,47 +148,25 @@ public class SettingsPanel : MonoBehaviour
         // Müzik durumu text'ini güncelle
         if (musicStatusText != null)
         {
-            musicStatusText.text = musicLibrary.isPlaying ? "Çalıyor" : "Durduruldu";
+            musicStatusText.text = musicLibrary.IsPlaying() ? "Çalıyor" : "Durduruldu";
         }
         
         // Mevcut track text'ini güncelle
         if (currentTrackText != null)
         {
-            if (musicLibrary.musicTracks != null && musicLibrary.musicTracks.Length > 0)
-            {
-                int currentIndex = musicLibrary.currentTrackIndex;
-                if (currentIndex >= 0 && currentIndex < musicLibrary.musicTracks.Length)
-                {
-                    currentTrackText.text = musicLibrary.musicTracks[currentIndex].trackName;
-                }
-                else
-                {
-                    currentTrackText.text = "Müzik Yok";
-                }
-            }
-            else
-            {
-                currentTrackText.text = "Müzik Yok";
-            }
+            currentTrackText.text = musicLibrary.GetCurrentMusicInfo();
         }
         
-        // Toggle button text'ini güncelle
+        // Toggle button ikonunu güncelle
         if (musicToggleButton != null)
         {
-            TextMeshProUGUI buttonText = musicToggleButton.GetComponentInChildren<TextMeshProUGUI>();
-            if (buttonText != null)
-            {
-                buttonText.text = musicLibrary.isPlaying ? " " : " ";
-            }
-
-            // Toggle button ikonunu güncelle
             if (musicToggleButton.image != null)
             {
-                if (musicLibrary.isPlaying && stopIcon != null)
+                if (musicLibrary.IsPlaying() && stopIcon != null)
                 {
                     musicToggleButton.image.sprite = stopIcon;
                 }
-                else if (!musicLibrary.isPlaying && playIcon != null)
+                else if (!musicLibrary.IsPlaying() && playIcon != null)
                 {
                     musicToggleButton.image.sprite = playIcon;
                 }
@@ -221,17 +179,23 @@ public class SettingsPanel : MonoBehaviour
     /// </summary>
     private void OnVolumeSliderChanged(float value)
     {
-        // Music slider: hem AudioSettingsManager'a hem MusicLibrary'ye uygula
+        Debug.Log($"🔊 SettingsPanel: Müzik ses seviyesi değişti: {value:F2}");
+        
+        // Music slider: AudioSettingsManager'a uygula (MusicLibrary otomatik güncellenecek)
         if (AudioSettingsManager.Instance != null)
+        {
             AudioSettingsManager.Instance.SetMusic(value);
-        if (musicLibrary != null)
-            musicLibrary.SetMasterVolume(value);
+            Debug.Log($"🔊 SettingsPanel: AudioSettingsManager'a uygulandı: {value:F2}");
+        }
         
         // Volume text'i güncelle
         if (volumeValueText != null)
         {
             volumeValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
         }
+        
+        // UI'yi güncelle
+        UpdateMusicUI();
     }
     
     private void OnMasterSliderChanged(float value)
@@ -269,30 +233,6 @@ public class SettingsPanel : MonoBehaviour
         if (musicLibrary != null)
         {
             musicLibrary.ToggleMusic();
-            UpdateMusicUI();
-        }
-    }
-    
-    /// <summary>
-    /// Önceki müziğe geç
-    /// </summary>
-    private void PreviousTrack()
-    {
-        if (musicLibrary != null)
-        {
-            musicLibrary.PreviousTrack();
-            UpdateMusicUI();
-        }
-    }
-    
-    /// <summary>
-    /// Sonraki müziğe geç
-    /// </summary>
-    private void NextTrack()
-    {
-        if (musicLibrary != null)
-        {
-            musicLibrary.NextTrack();
             UpdateMusicUI();
         }
     }

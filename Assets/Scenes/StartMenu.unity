@@ -264,8 +264,8 @@ MonoBehaviour:
     loop: 1
     volume: 1
   levelMusicTracks:
-  - trackName: In Game
-    audioClip: {fileID: 8300000, guid: b8a94184600a3904a9707246eaf5441c, type: 3}
+  - trackName: 
+    audioClip: {fileID: 8300000, guid: ff5f85da24bc943d1abdc5760a22bc81, type: 3}
     loop: 0
     volume: 1
   - trackName: 
@@ -772,11 +772,11 @@ MonoBehaviour:
   levelsPanel: {fileID: 0}
   levelsContainer: {fileID: 132101039}
   levelButtonPrefab: {fileID: 4700452998939645597, guid: 9e613aa2ba2190646a3765fd8877b9c9, type: 3}
-  firstLevelScene: MeuTestScene
+  firstLevelScene: SampleScene
   levelSceneNames:
-  - StartMenu
-  - MeuTestScene1
-  - MeuTestScene
+  - SampleScene
+  - Seviye 2
+  - Seviye 3
   - Seviye 4
   - Seviye 5
   - Seviye 6
@@ -2567,63 +2567,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1001 &452842878
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1231982900640941140, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_Name
-      value: LoadingSceneManager
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 902.2743
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 420.61322
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -3.780219
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9017866156724512738, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 0d42ccd591d2cae41b348b778c24b87e, type: 3}
 --- !u!1 &471010905
 GameObject:
   m_ObjectHideFlags: 0
@@ -10343,4 +10286,3 @@ SceneRoots:
   - {fileID: 2087091504}
   - {fileID: 226525333}
   - {fileID: 1054249479}
-  - {fileID: 452842878}

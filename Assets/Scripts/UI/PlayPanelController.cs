@@ -124,41 +124,30 @@ public class PlayPanelController : MonoBehaviour
     {
         if (string.IsNullOrEmpty(sceneName)) return;
         
-        // LoadingSceneManager ile loading sistemi kullan
-        if (LoadingSceneManager.Instance != null)
+        // Seviye müziği başlat (eğer MusicLibrary varsa)
+        if (MusicLibrary.Instance != null)
         {
-            Debug.Log($"🔧 PlayPanelController: {sceneName} için loading sistemi başlatılıyor...");
-            LoadingSceneManager.Instance.LoadSceneWithLoading(sceneName);
-        }
-        else
-        {
-            Debug.LogWarning("🔧 PlayPanelController: LoadingSceneManager bulunamadı, direkt geçiş yapılıyor...");
-            
-            // Fallback: Eski sistem (LoadingSceneManager yoksa)
-            if (MusicLibrary.Instance != null)
+            // Sahne adına göre seviye müziği seç
+            if (sceneName.Contains("Level1") || sceneName.Contains("Seviye1"))
             {
-                // Sahne adına göre seviye müziği seç
-                if (sceneName.Contains("Level1") || sceneName.Contains("Seviye1"))
-                {
-                    MusicLibrary.Instance.PlayLevelMusic(0); // Seviye 1 müziği
-                }
-                else if (sceneName.Contains("Level2") || sceneName.Contains("Seviye2"))
-                {
-                    MusicLibrary.Instance.PlayLevelMusic(1); // Seviye 2 müziği
-                }
-                else if (sceneName.Contains("Level3") || sceneName.Contains("Seviye3"))
-                {
-                    MusicLibrary.Instance.PlayLevelMusic(2); // Seviye 3 müziği
-                }
-                else
-                {
-                    // Bilinmeyen sahne için varsayılan seviye müziği
-                    MusicLibrary.Instance.PlayLevelMusic(0);
-                }
+                MusicLibrary.Instance.PlayLevelMusic(0); // Seviye 1 müziği
             }
-            
-            SceneManager.LoadScene(sceneName);
+            else if (sceneName.Contains("Level2") || sceneName.Contains("Seviye2"))
+            {
+                MusicLibrary.Instance.PlayLevelMusic(1); // Seviye 2 müziği
+            }
+            else if (sceneName.Contains("Level3") || sceneName.Contains("Seviye3"))
+            {
+                MusicLibrary.Instance.PlayLevelMusic(2); // Seviye 3 müziği
+            }
+            else
+            {
+                // Bilinmeyen sahne için varsayılan seviye müziği
+                MusicLibrary.Instance.PlayLevelMusic(0);
+            }
         }
+        
+        SceneManager.LoadScene(sceneName);
     }
     
     /// <summary>

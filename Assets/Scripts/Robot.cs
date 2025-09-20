@@ -323,6 +323,29 @@ public class Robot : MonoBehaviour
         robotManager = manager;
         robotId = id;
         
+        // CRITICAL: Ensure scale is properly set from prefab
+        // Get the prefab reference from RobotManager if possible
+        if (manager != null && manager.robotPrefab != null)
+        {
+            Vector3 prefabScale = manager.robotPrefab.transform.localScale;
+            transform.localScale = prefabScale;
+            originalScale = prefabScale;
+            
+            Debug.Log($"🤖 Robot {id} initialized with prefab scale: {prefabScale}");
+        }
+        else if (originalScale == Vector3.zero)
+        {
+            // Fallback to current scale if prefab not available
+            originalScale = transform.localScale;
+            if (originalScale == Vector3.zero)
+            {
+                originalScale = Vector3.one;
+                transform.localScale = Vector3.one;
+            }
+            
+            Debug.Log($"🤖 Robot {id} initialized with fallback scale: {originalScale}");
+        }
+        
         // Set initial position (hidden/collected state)
         gameObject.SetActive(false);
     }

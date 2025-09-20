@@ -9,13 +9,13 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement Settings")]
-    [SerializeField] private float moveSpeed = 8f;
+    [SerializeField] public float moveSpeed = 8f; // Made public for Robot Speed Boost access
     [SerializeField] private float acceleration = 50f;
     [SerializeField] private float deceleration = 50f;
     [SerializeField] private float airControl = 0.7f;
     
     [Header("Jump Settings")]
-    [SerializeField] private float jumpForce = 15f;
+    [SerializeField] public float jumpForce = 15f; // Made public for Robot Jump Boost access
     [SerializeField] private float fallMultiplier = 2.5f;
     [SerializeField] private float lowJumpMultiplier = 2f;
     
@@ -75,8 +75,7 @@ public class PlayerController : MonoBehaviour
     
     // Input cooldowns to prevent double triggering
     private float lastFocusToggleTime = 0f;
-    private const float FOCUS_TOGGLE_COOLDOWN = 0.5f; // Increased cooldown
-    private bool focusToggleInProgress = false; // Prevent multiple simultaneous toggles
+    private const float FOCUS_TOGGLE_COOLDOWN = 0.2f; // Reduced cooldown for better responsiveness
     
     // Events
     public System.Action<PlayerState> OnStateChanged;
@@ -261,73 +260,33 @@ public class PlayerController : MonoBehaviour
     
     private void OnRobotFocusPressed(InputAction.CallbackContext context)
     {
-        // Prevent multiple simultaneous toggles
-        if (focusToggleInProgress)
-        {
-            Debug.Log($"🚫 Focus toggle blocked - already in progress!");
-            return;
-        }
-        
-        // Prevent double triggering with cooldown
+        // Simple cooldown check to prevent double triggering
         float currentTime = Time.time;
         if (currentTime - lastFocusToggleTime < FOCUS_TOGGLE_COOLDOWN)
         {
-            Debug.Log($"🚫 Focus toggle blocked - too soon! Time since last: {currentTime - lastFocusToggleTime:F3}s");
             return;
         }
         
-        // Set flag to prevent multiple simultaneous calls
-        focusToggleInProgress = true;
         lastFocusToggleTime = currentTime;
         
-        if (robotManager != null)
+        // Ensure RobotManager is available
+        if (robotManager == null)
         {
-            // Toggle focus mode
-            bool currentFocus = robotManager.GetFocusModeActive();
-            Debug.Log($"🎯 Focus mode toggle: {currentFocus} → {!currentFocus}");
-            robotManager.SetFocusMode(!currentFocus);
-        }
-        else
-        {
-            // RobotManager'ı tekrar bulmaya çalış
             robotManager = FindFirstObjectByType<RobotManager>();
             if (robotManager == null)
             {
-                Debug.LogError("❌ RobotManager is NULL in OnRobotFocusPressed! Make sure RobotManager exists in scene!");
+                Debug.LogError("❌ RobotManager not found! Make sure RobotManager exists in scene!");
                 return;
             }
-            else
-            {
-                Debug.Log("✅ RobotManager found on retry!");
-                // Toggle focus mode
-                bool currentFocus = robotManager.GetFocusModeActive();
-                Debug.Log($"🎯 Focus mode toggle: {currentFocus} → {!currentFocus}");
-                robotManager.SetFocusMode(!currentFocus);
-            }
         }
         
-        // Reset flag after a short delay - check if object still exists
-        if (this != null && gameObject != null)
-        {
-            StartCoroutine(ResetFocusToggleFlag());
-        }
-        else
-        {
-            // If object is destroyed, reset flag immediately
-            focusToggleInProgress = false;
-        }
+        // Simple toggle - no complex state management needed
+        bool currentFocus = robotManager.GetFocusModeActive();
+        robotManager.SetFocusMode(!currentFocus);
+        
+        Debug.Log($"🎯 Focus mode toggled: {currentFocus} → {!currentFocus}");
     }
     
-    private System.Collections.IEnumerator ResetFocusToggleFlag()
-    {
-        yield return new WaitForSeconds(0.1f);
-        
-        // Check if object still exists before resetting flag
-        if (this != null && gameObject != null)
-        {
-            focusToggleInProgress = false;
-        }
-    }
     
     private void OnRobotGoPressed(InputAction.CallbackContext context)
     {

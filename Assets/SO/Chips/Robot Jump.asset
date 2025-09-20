@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd13ad4df6ae472478481ad7eb7b48c2, type: 3}
+  m_Name: Robot Jump
+  m_EditorClassIdentifier: 
+  chipName: Robot Jump Boost
+  description: "y\xFCkse\u011Fe z\u0131plat\u0131r"
+  icon: {fileID: 0}
+  doubleJumpIcon: {fileID: 21300000, guid: e019bdf0d3613c04abc6f970450486c8, type: 3}
+  gunEnhancementIcon: {fileID: 0}
+  robotJumpBoostIcon: {fileID: 6937817954938267909, guid: e6fa629aafb87544bace41f7d96a77e3, type: 3}
+  robotSpeedBoostIcon: {fileID: 0}
+  chipType: 2
+  requiredRobots: 1
+  isUnlocked: 1
+  chipColor: {r: 1, g: 1, b: 1, a: 1}
+  doubleJumpForce: 15
+  allowDoubleJump: 1
+  forceMultiplier: 2
+  rangeMultiplier: 2
+  jumpForceMultiplier: 2
+  jumpColliderRadius: 1.5
+  speedMultiplier: 1.5
+  speedColliderRadius: 1.5

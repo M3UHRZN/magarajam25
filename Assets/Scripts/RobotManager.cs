@@ -19,7 +19,7 @@ public class RobotManager : MonoBehaviour
 {
     [Header("Robot Settings")]
     [SerializeField] private int maxRobots = 6;
-    [SerializeField] private GameObject robotPrefab;
+    [SerializeField] public GameObject robotPrefab; // Made public so Robot class can access it
     [SerializeField] private Transform robotSpawnPoint;
     [SerializeField] private float robotMoveSpeed = 3f; // Used by Robot instances when created
     [SerializeField] private float commandRange = 10f;
@@ -124,17 +124,36 @@ public class RobotManager : MonoBehaviour
             return false;
         }
         
-        // Create new robot
+        // Create new robot with proper scale inheritance
         GameObject robotObj = Instantiate(robotPrefab, robotSpawnPoint.position, Quaternion.identity);
+        
+        // CRITICAL: Ensure the instantiated robot inherits ALL prefab properties
+        if (robotPrefab != null)
+        {
+            // Force scale inheritance from prefab
+            Vector3 prefabScale = robotPrefab.transform.localScale;
+            robotObj.transform.localScale = prefabScale;
+            
+            Debug.Log($"🤖 Robot instantiated with prefab scale: {prefabScale}");
+        }
+        
         Robot robot = robotObj.GetComponent<Robot>();
         
         if (robot == null)
         {
             robot = robotObj.AddComponent<Robot>();
+            Debug.LogWarning("⚠️ Robot component was null, added new one");
         }
         
         // Initialize robot
         robot.Initialize(this, collectedRobots.Count);
+        
+        // Force scale to be set correctly after initialization
+        if (robotPrefab != null)
+        {
+            robotObj.transform.localScale = robotPrefab.transform.localScale;
+            Debug.Log($"🤖 Robot scale forced after initialization: {robotObj.transform.localScale}");
+        }
         
         // Add to collection
         collectedRobots.Add(robot);

@@ -150,7 +150,25 @@ public class ChipCollector : MonoBehaviour
         {
             collectedChips.Add(chipData);
             Debug.Log($"🔧 Chip added back to inventory: {chipData.chipName}");
+            
+            // UI'yi yenile - container'da görünmesi için
+            RefreshInventoryUI();
         }
+    }
+    
+    /// <summary>
+    /// Inventory UI'yi yenile
+    /// </summary>
+    private void RefreshInventoryUI()
+    {
+        // Inventory UI'yi bul ve yenile
+        var inventoryUI = FindFirstObjectByType<ChipInventoryUI>();
+        if (inventoryUI != null)
+        {
+            inventoryUI.RefreshInventory();
+        }
+        
+        Debug.Log("🔧 Inventory UI refreshed");
     }
     
     #endregion

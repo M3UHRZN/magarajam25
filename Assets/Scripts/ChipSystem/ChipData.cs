@@ -6,10 +6,9 @@ using UnityEngine;
 public enum ChipType
 {
     DoubleJump,
-    SpeedBoost,
-    HealthBoost,
-    RobotCount,
-    PlatformActivation,
+    GunEnhancement,
+    RobotJumpBoost,
+    RobotSpeedBoost,
     // Daha fazla chip türü eklenebilir
 }
 
@@ -26,10 +25,9 @@ public class ChipData : ScriptableObject
     
     [Header("Chip Icons")]
     public Sprite doubleJumpIcon;
-    public Sprite speedBoostIcon;
-    public Sprite healthBoostIcon;
-    public Sprite robotCountIcon;
-    public Sprite platformActivationIcon;
+    public Sprite gunEnhancementIcon;
+    public Sprite robotJumpBoostIcon;
+    public Sprite robotSpeedBoostIcon;
     
     [Header("Functionality")]
     public ChipType chipType;
@@ -44,25 +42,20 @@ public class ChipData : ScriptableObject
     public float doubleJumpForce = 15f;
     public bool allowDoubleJump = true;
     
-    // Speed Boost Properties
-    [Header("Speed Boost Properties")]
-    public float speedMultiplier = 1.5f;
-    public float duration = 10f;
+    // Gun Enhancement Properties
+    [Header("Gun Enhancement Properties")]
+    public float forceMultiplier = 2f;
+    public float rangeMultiplier = 2f;
     
-    // Health Boost Properties
-    [Header("Health Boost Properties")]
-    public int healthIncrease = 50;
-    public float healthRegenRate = 5f;
+    // Robot Jump Boost Properties
+    [Header("Robot Jump Boost Properties")]
+    public float jumpForceMultiplier = 2f;
+    public float jumpColliderRadius = 1.5f;
     
-    // Robot Count Properties
-    [Header("Robot Count Properties")]
-    public int additionalRobotCount = 1;
-    public int maxRobotCount = 6;
-    
-    // Platform Activation Properties
-    [Header("Platform Activation Properties")]
-    public float platformActivationRange = 5f;
-    public bool canActivateFromDistance = true;
+    // Robot Speed Boost Properties
+    [Header("Robot Speed Boost Properties")]
+    public float speedMultiplier = 2f;
+    public float speedColliderRadius = 1.5f;
     
     /// <summary>
     /// Chip'in özelliklerini string olarak döndürür
@@ -74,17 +67,14 @@ public class ChipData : ScriptableObject
             case ChipType.DoubleJump:
                 return $"Double Jump Force: {doubleJumpForce}\nAllow Double Jump: {allowDoubleJump}";
             
-            case ChipType.SpeedBoost:
-                return $"Speed Multiplier: {speedMultiplier}x\nDuration: {duration}s";
+            case ChipType.GunEnhancement:
+                return $"Force Multiplier: {forceMultiplier}x\nRange Multiplier: {rangeMultiplier}x";
             
-            case ChipType.HealthBoost:
-                return $"Health Increase: +{healthIncrease}\nRegen Rate: {healthRegenRate}/s";
+            case ChipType.RobotJumpBoost:
+                return $"Jump Force Multiplier: {jumpForceMultiplier}x\nCollider Radius: {jumpColliderRadius}";
             
-            case ChipType.RobotCount:
-                return $"Additional Robots: +{additionalRobotCount}\nMax Robots: {maxRobotCount}";
-            
-            case ChipType.PlatformActivation:
-                return $"Activation Range: {platformActivationRange}m\nRemote Activation: {canActivateFromDistance}";
+            case ChipType.RobotSpeedBoost:
+                return $"Speed Multiplier: {speedMultiplier}x\nCollider Radius: {speedColliderRadius}";
             
             default:
                 return "No properties available";
@@ -117,14 +107,12 @@ public class ChipData : ScriptableObject
         {
             case ChipType.DoubleJump:
                 return doubleJumpIcon != null ? doubleJumpIcon : icon;
-            case ChipType.SpeedBoost:
-                return speedBoostIcon != null ? speedBoostIcon : icon;
-            case ChipType.HealthBoost:
-                return healthBoostIcon != null ? healthBoostIcon : icon;
-            case ChipType.RobotCount:
-                return robotCountIcon != null ? robotCountIcon : icon;
-            case ChipType.PlatformActivation:
-                return platformActivationIcon != null ? platformActivationIcon : icon;
+            case ChipType.GunEnhancement:
+                return gunEnhancementIcon != null ? gunEnhancementIcon : icon;
+            case ChipType.RobotJumpBoost:
+                return robotJumpBoostIcon != null ? robotJumpBoostIcon : icon;
+            case ChipType.RobotSpeedBoost:
+                return robotSpeedBoostIcon != null ? robotSpeedBoostIcon : icon;
             default:
                 return icon;
         }

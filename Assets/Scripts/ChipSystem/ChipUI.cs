@@ -106,9 +106,21 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
             ChipSlotUI chipSlot = dropTarget.GetComponent<ChipSlotUI>();
             if (chipSlot != null)
             {
-                // Chip'i slot'a yerleştir
-                PlaceChipInSlot(chipSlot);
-                return;
+                // Slot açık mı kontrol et
+                if (chipSlot.IsActive && chipSlot.IsSlotUnlocked())
+                {
+                    // Açık slot'a chip'i yerleştir
+                    PlaceChipInSlot(chipSlot);
+                    return;
+                }
+                else
+                {
+                    // Kilitli slot'a bırakıldı - orijinal pozisyona dön
+                    Debug.Log($"🔧 Cannot place chip in locked slot - returning to container");
+                    ReturnToOriginalPosition();
+                    OnChipDragEnded?.Invoke(this);
+                    return;
+                }
             }
         }
         
@@ -142,22 +154,50 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
     }
     
     /// <summary>
-    /// Chip'i slot'a yerleştir
+    /// Chip'i slot'a yerleştir (swap desteği ile)
     /// </summary>
-    private void PlaceChipInSlot(ChipSlotUI chipSlot)
+    public void PlaceChipInSlot(ChipSlotUI chipSlot)
     {
+        // Güvenlik kontrolleri
         if (chipSlot == null || chipData == null) return;
+        if (this == null) return;
         
-        // Chip'i slot'a yerleştir
-        chipSlot.PlaceChip(chipData);
+        // GameObject referansını önceden al
+        GameObject currentGameObject = null;
+        try
+        {
+            currentGameObject = this.gameObject;
+        }
+        catch
+        {
+            Debug.LogWarning("ChipUI gameObject already destroyed");
+            return;
+        }
         
-        // Envanterden chip'i kaldır
+        if (currentGameObject == null) return;
+        
+        // Chip'i slot'a yerleştir ve önceki chip'i al
+        ChipData previousChip = chipSlot.PlaceChip(chipData);
+        
+        // Envanterden bu chip'i kaldır (destroy'dan önce!)
         RemoveFromInventory();
         
-        // Bu UI'yi yok et (artık slot'ta)
-        Destroy(gameObject);
+        // Eğer önceki chip varsa, onu envantere ekle
+        if (previousChip != null)
+        {
+            AddChipToInventory(previousChip);
+        }
         
-        Debug.Log($"🔧 Chip placed in slot: {chipData.chipName}");
+        // Chip adını sakla (destroy'dan önce)
+        string chipName = chipData != null ? chipData.chipName : "Unknown";
+        
+        // Bu UI'yi destroy et (container'da görünmemesi için)
+        if (currentGameObject != null)
+        {
+            Destroy(currentGameObject);
+        }
+        
+        Debug.Log($"🔧 Chip placed in slot: {chipName}");
     }
     
     /// <summary>
@@ -169,6 +209,18 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
         if (chipCollector != null)
         {
             chipCollector.RemoveChipFromInventory(chipData);
+        }
+    }
+    
+    /// <summary>
+    /// Chip'i envantere ekle
+    /// </summary>
+    private void AddChipToInventory(ChipData chipData)
+    {
+        ChipCollector chipCollector = FindFirstObjectByType<ChipCollector>();
+        if (chipCollector != null)
+        {
+            chipCollector.AddChipBackToInventory(chipData);
         }
     }
     
@@ -215,14 +267,12 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
         {
             case ChipType.DoubleJump:
                 return Color.blue;
-            case ChipType.SpeedBoost:
+            case ChipType.GunEnhancement:
                 return Color.red;
-            case ChipType.HealthBoost:
+            case ChipType.RobotJumpBoost:
                 return Color.green;
-            case ChipType.RobotCount:
+            case ChipType.RobotSpeedBoost:
                 return Color.yellow;
-            case ChipType.PlatformActivation:
-                return Color.magenta;
             default:
                 return Color.white;
         }

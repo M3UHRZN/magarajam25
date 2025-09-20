@@ -15,10 +15,17 @@ using UnityEngine;
 public class GunController : MonoBehaviour
 {
     [Header("Gun Settings")]
-    [SerializeField] private float gunRange = 8f;
-    [SerializeField] private float pushForce = 15f;
-    [SerializeField] private float pullForce = 10f;
-    [SerializeField] private float effectRadius = 2f;
+    [SerializeField] public float gunRange = 8f; // Made public for ChipSystem access
+    [SerializeField] public float pushForce = 15f; // Made public for ChipSystem access
+    [SerializeField] public float pullForce = 10f; // Made public for ChipSystem access
+    [SerializeField] public float effectRadius = 2f; // Made public for ChipSystem access
+    
+    // Orijinal değerler (chip efektleri için)
+    [Header("Original Values (Don't Modify)")]
+    [SerializeField] private float originalGunRange;
+    [SerializeField] private float originalPushForce;
+    [SerializeField] private float originalPullForce;
+    [SerializeField] private float originalEffectRadius;
     [SerializeField] private LayerMask affectableLayer = -1;
     
     [Header("Targeting")]
@@ -52,6 +59,12 @@ public class GunController : MonoBehaviour
     {
         playerController = GetComponent<PlayerController>();
         playerCamera = Camera.main;
+        
+        // Orijinal değerleri sakla (chip efektleri için)
+        originalGunRange = gunRange;
+        originalPushForce = pushForce;
+        originalPullForce = pullForce;
+        originalEffectRadius = effectRadius;
         
         // Setup audio source
         if (audioSource == null)
@@ -388,6 +401,25 @@ public class GunController : MonoBehaviour
         effectRadius = Mathf.Max(0f, radius);
     }
     
+    /// <summary>
+    /// Orijinal değerlere dön
+    /// </summary>
+    public void ResetToOriginalValues()
+    {
+        gunRange = originalGunRange;
+        pushForce = originalPushForce;
+        pullForce = originalPullForce;
+        effectRadius = originalEffectRadius;
+    }
+    
+    /// <summary>
+    /// Orijinal değerleri al
+    /// </summary>
+    public (float gunRange, float pushForce, float pullForce, float effectRadius) GetOriginalValues()
+    {
+        return (originalGunRange, originalPushForce, originalPullForce, originalEffectRadius);
+    }
+    
     #endregion
     
     #region Debug
@@ -410,6 +442,7 @@ public class GunController : MonoBehaviour
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(startPos, gunRange);
     }
+    
     
     #endregion
 }

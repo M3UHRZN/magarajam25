@@ -106,9 +106,9 @@ TextureImporter:
       name: f_0
       rect:
         serializedVersion: 2
-        x: 23
+        x: 13
         y: 10
-        width: 69
+        width: 79
         height: 103
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -150,7 +150,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 6e3aac827384eca47bd1decdf66b22ab
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 

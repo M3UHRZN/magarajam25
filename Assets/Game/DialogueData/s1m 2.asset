@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ce356aca8d83f46af941d35f18a0c0, type: 3}
+  m_Name: s1m 2
+  m_EditorClassIdentifier: 
+  dialogueName: 
+  dialogueID: 3
+  dialogueLines:
+  - speaker: 1
+    text: "Espri anlay\u0131\u015F\u0131n t\xFCrda\u015Flar\u0131n gibi... \xD6l\xFC."
+    voiceClip: {fileID: 8300000, guid: 91ab3b46d6c18094488e4bf5f47b5318, type: 3}
+    volume: 1
+    displayDuration: 8
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  playOnlyOnce: 1
+  destroyAfterPlay: 0

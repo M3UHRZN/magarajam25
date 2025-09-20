@@ -11,6 +11,11 @@ public class DialogueManager : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private DialogueUI dialogueUI;
     
+    [Header("Audio Settings")]
+    [SerializeField] private AudioSource dialogueAudioSource; // Diyalog sesleri için AudioSource
+    [SerializeField] private bool playVoiceClips = true; // Ses efektleri çalınsın mı?
+    [SerializeField] private bool playTextSounds = true; // Metin geçiş sesleri çalınsın mı?
+    
     [Header("Settings")]
     [SerializeField] private bool pausePlayerMovement = false; // Diyalog sırasında oyuncu dursun mu?
     [SerializeField] private float dialogueSpacing = 1f; // Diyalog satırları arasındaki boşluk
@@ -79,6 +84,21 @@ public class DialogueManager : MonoBehaviour
                 Debug.LogWarning("🔧 DialogueManager: DialogueUI bulunamadı!");
             }
         }
+        
+        // AudioSource'u ayarla
+        if (dialogueAudioSource == null)
+        {
+            dialogueAudioSource = GetComponent<AudioSource>();
+            if (dialogueAudioSource == null)
+            {
+                dialogueAudioSource = gameObject.AddComponent<AudioSource>();
+                Debug.Log("🔧 DialogueManager: AudioSource eklendi");
+            }
+        }
+        
+        // AudioSource ayarları
+        dialogueAudioSource.playOnAwake = false;
+        dialogueAudioSource.loop = false;
     }
     
     #endregion
@@ -162,6 +182,9 @@ public class DialogueManager : MonoBehaviour
             dialogueUI.HideDialogue();
         }
         
+        // Ses efektlerini durdur
+        StopDialogueAudio();
+        
         // Player movement'ı tekrar aktif et
         if (pausePlayerMovement)
         {
@@ -226,6 +249,9 @@ public class DialogueManager : MonoBehaviour
                 dialogueUI.ShowDialogue(line);
             }
             
+            // Ses efektlerini çal
+            PlayDialogueAudio(line);
+            
             // Event'i tetikle
             OnLineDisplayed?.Invoke(line);
             
@@ -254,6 +280,76 @@ public class DialogueManager : MonoBehaviour
         if (playerController != null)
         {
             playerController.SetMovementEnabled(enabled);
+        }
+    }
+    
+    /// <summary>
+    /// Diyalog satırı için ses efektlerini çal
+    /// </summary>
+    private void PlayDialogueAudio(DialogueLine line)
+    {
+        if (!playVoiceClips && !playTextSounds) return;
+        
+        // Konuşma sesi çal
+        if (playVoiceClips && line.voiceClip != null)
+        {
+            PlayVoiceClip(line.voiceClip, line.volume);
+        }
+        
+        // Metin geçiş sesi çal
+        if (playTextSounds)
+        {
+            PlayTextSound(line.speaker);
+        }
+    }
+    
+    /// <summary>
+    /// Konuşma sesini çal
+    /// </summary>
+    private void PlayVoiceClip(AudioClip voiceClip, float volume)
+    {
+        if (dialogueAudioSource != null && voiceClip != null)
+        {
+            dialogueAudioSource.clip = voiceClip;
+            dialogueAudioSource.volume = volume;
+            dialogueAudioSource.Play();
+        }
+    }
+    
+    /// <summary>
+    /// Konuşmacıya göre metin geçiş sesi çal
+    /// </summary>
+    private void PlayTextSound(DialogueSpeaker speaker)
+    {
+        if (SfxManager.Instance == null) return;
+        
+        switch (speaker)
+        {
+            case DialogueSpeaker.Elior:
+                // Elior için hafif metin geçiş sesi
+                SfxManager.Instance.PlayEnvironmentSfx("Hafif Text Geçme Sesi");
+                break;
+                
+            case DialogueSpeaker.Sim:
+                // Sim (Robot) için robot konuşma sesi
+                SfxManager.Instance.PlayEnvironmentSfx("Robot Konuşma Text");
+                break;
+                
+            case DialogueSpeaker.Narrator:
+                // Narrator için sağlam metin geçiş sesi
+                SfxManager.Instance.PlayEnvironmentSfx("Sağlam Text Geçme Sesi");
+                break;
+        }
+    }
+    
+    /// <summary>
+    /// Diyalog seslerini durdur
+    /// </summary>
+    public void StopDialogueAudio()
+    {
+        if (dialogueAudioSource != null && dialogueAudioSource.isPlaying)
+        {
+            dialogueAudioSource.Stop();
         }
     }
     

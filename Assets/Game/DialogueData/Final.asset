@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ce356aca8d83f46af941d35f18a0c0, type: 3}
+  m_Name: Final
+  m_EditorClassIdentifier: 
+  dialogueName: Final
+  dialogueID: 2
+  dialogueLines:
+  - speaker: 1
+    text: "Tatl\u0131 yolculu\u011Fumuzun son dura\u011F\u0131nday\u0131z Elior."
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 1.65
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 0
+    text: "\u015Eimdi neredeyiz?"
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 2.49
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "G\xF6r\xFCyor musun Elior?"
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 2
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "Hadi yakla\u015F. "
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 2
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "T\xFCr\xFCn\xFCn kendine haz\u0131rlad\u0131\u011F\u0131 sonu g\xF6rd\xFCn..."
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 2
+    useTypewriterEffect: 0
+    balloonPosition: 0
+  - speaker: 1
+    text: "Ya bir \u015Fans\u0131n\u0131z daha olsayd\u0131?"
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 2
+    useTypewriterEffect: 0
+    balloonPosition: 0
+  playOnlyOnce: 1
+  destroyAfterPlay: 0

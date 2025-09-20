@@ -259,10 +259,10 @@ MonoBehaviour:
   audioSource: {fileID: 1902321475}
   musicMixerGroup: {fileID: 0}
   musicTracks:
-  - trackName: Horizon
-    audioClip: {fileID: 8300000, guid: 1487fe586a3eab74bb5714ca455a00d2, type: 3}
+  - trackName: "2175 intro - Emre \xC7elik"
+    audioClip: {fileID: 8300000, guid: 867f0de53f782ba4f9e55cb981f1e6b3, type: 3}
     loop: 1
-    volume: 0.432
+    volume: 1
   levelMusicTracks:
   - trackName: 
     audioClip: {fileID: 8300000, guid: ff5f85da24bc943d1abdc5760a22bc81, type: 3}
@@ -1460,7 +1460,7 @@ MonoBehaviour:
   musicLibrary: {fileID: 78557185}
   settingsPanel: {fileID: 816472639}
   playPanel: {fileID: 157099357}
-  creditsPanel: {fileID: 0}
+  creditsPanel: {fileID: 1282600699}
 --- !u!114 &226525330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2104,7 +2104,7 @@ MonoBehaviour:
   m_text: Cikis
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
-  m_sharedMaterial: {fileID: 7986100643069302288, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
+  m_sharedMaterial: {fileID: 349582268000557459, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4531,7 +4531,7 @@ MonoBehaviour:
   m_text: Baslat
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
-  m_sharedMaterial: {fileID: 7986100643069302288, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
+  m_sharedMaterial: {fileID: 349582268000557459, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5811,7 +5811,7 @@ MonoBehaviour:
   m_text: Ayarlar
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
-  m_sharedMaterial: {fileID: 7986100643069302288, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
+  m_sharedMaterial: {fileID: 349582268000557459, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6382,7 +6382,7 @@ MonoBehaviour:
   m_text: Credits
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
-  m_sharedMaterial: {fileID: 7986100643069302288, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
+  m_sharedMaterial: {fileID: 349582268000557459, guid: e9ae7977ef8b1e14d89cc3d48b36a232, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

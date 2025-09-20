@@ -46,6 +46,7 @@ public class PlayerController : MonoBehaviour
     // Movement
     private Vector2 moveInput;
     private bool facingRight = true;
+    private bool movementEnabled = true;
     
     // Jump
     private bool isGrounded;
@@ -237,14 +238,25 @@ public class PlayerController : MonoBehaviour
     
     private void HandleInput()
     {
-        // Movement input
-        if (moveAction != null)
+        // Movement input - sadece movement aktifse işle
+        if (movementEnabled && moveAction != null)
         {
             moveInput = moveAction.ReadValue<Vector2>();
         }
+        else
+        {
+            moveInput = Vector2.zero; // Movement devre dışıysa sıfırla
+        }
         
-        // Jump input
-        jumpHeld = jumpAction != null && jumpAction.IsPressed();
+        // Jump input - sadece movement aktifse işle
+        if (movementEnabled)
+        {
+            jumpHeld = jumpAction != null && jumpAction.IsPressed();
+        }
+        else
+        {
+            jumpHeld = false; // Movement devre dışıysa jump'ı da devre dışı bırak
+        }
     }
     
     // Input callbacks
@@ -566,6 +578,32 @@ public class PlayerController : MonoBehaviour
     public PlayerState CurrentState => currentState;
     public PlayerState GetCurrentState() => currentState;
     public bool FacingRight => facingRight;
+    
+    /// <summary>
+    /// Oyuncu hareketini aktif/pasif yap
+    /// </summary>
+    public void SetMovementEnabled(bool enabled)
+    {
+        movementEnabled = enabled;
+        
+        // Movement devre dışıysa mevcut hareketi sıfırla
+        if (!enabled)
+        {
+            moveInput = Vector2.zero;
+            jumpHeld = false;
+            jumpPressed = false;
+        }
+        
+        Debug.Log($"🔧 PlayerController: Movement {(enabled ? "enabled" : "disabled")}");
+    }
+    
+    /// <summary>
+    /// Hareket aktif mi?
+    /// </summary>
+    public bool IsMovementEnabled()
+    {
+        return movementEnabled;
+    }
     
     #endregion
 }

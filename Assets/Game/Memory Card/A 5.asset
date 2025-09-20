@@ -12,13 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1630e51c81d854f42a2e63705a63b677, type: 3}
   m_Name: A 5
   m_EditorClassIdentifier: 
-  cardName: "Karanl\u0131k ve Metal"
-  cardImage: {fileID: 4446609259053535248, guid: 75b5e591774a52b49a97dfb432826c17, type: 3}
-  cardText: "2090 - Son insan n\xFCfusu eski g\xF6rkemli g\xFCnlerin \xF6zlemini
-    duyuyordu. Tarih\r\ninsan t\xFCr\xFCn\xFCn boyun e\u011Fdi\u011Fini g\xF6rmemi\u015Ftir.
-    Robotlar\u0131n h\xFCkm\xFC alt\u0131nda ezilenler, tarihin g\xF6rd\xFC\u011F\xFC
-    son ba\u015Fkald\u0131r\u0131ya haz\u0131rlan\u0131yordu. Kan ve kemik,\r\nbir
-    kez daha \xE7eli\u011Fe meydan okuyacakt\u0131.\r"
-  cardID: "karanl\u0131k_ve_metal"
+  cardName: 
+  cardImage: {fileID: 0}
+  cardText: 
+  cardID: 
   location: 
   importance: 1

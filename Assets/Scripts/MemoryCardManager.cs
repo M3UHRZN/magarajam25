@@ -144,16 +144,13 @@ public class MemoryCardManager : MonoBehaviour
             collectedCards.Add(cardData);
         }
         
-        // Kayıt sistemini güncelle
-        SaveManager.SaveMemoryCardsCollected(collectedCards.Count);
-        
         // Kartı göster
         ShowCard(cardData);
         
         // Event'i tetikle
         OnCardCollected?.Invoke(cardData);
         
-        Debug.Log($"🔧 MemoryCardManager: Kart toplandı - {cardData.cardName} (Toplam: {collectedCards.Count})");
+        Debug.Log($"🔧 MemoryCardManager: Kart toplandı - {cardData.cardName}");
         return true;
     }
     

@@ -772,9 +772,9 @@ MonoBehaviour:
   levelsPanel: {fileID: 0}
   levelsContainer: {fileID: 132101039}
   levelButtonPrefab: {fileID: 4700452998939645597, guid: 9e613aa2ba2190646a3765fd8877b9c9, type: 3}
-  firstLevelScene: SampleScene
+  firstLevelScene: Seviye 1
   levelSceneNames:
-  - SampleScene
+  - Seviye 1
   - Seviye 2
   - Seviye 3
   - Seviye 4

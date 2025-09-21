@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1965681915221223096}
   - component: {fileID: 8572407143458591545}
   - component: {fileID: 8661631832644467610}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: "Box(A\u011F\u0131r)"
   m_TagString: Box
   m_Icon: {fileID: 0}

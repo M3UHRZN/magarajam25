@@ -620,6 +620,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Box(Hafif)
       objectReference: {fileID: 0}
+    - target: {fileID: 1107441034614360558, guid: 47311aadf9600e3448c3401e3b438122, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 4317176345164195079, guid: 47311aadf9600e3448c3401e3b438122, type: 3}
       propertyPath: m_BodyType
       value: 1
@@ -764,6 +768,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 754630257074662764, guid: 9fa646e40b9137942ac3cf577b5a5192, type: 3}
+      propertyPath: m_Size.y
+      value: 1.3232818
+      objectReference: {fileID: 0}
+    - target: {fileID: 754630257074662764, guid: 9fa646e40b9137942ac3cf577b5a5192, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.09057072
+      objectReference: {fileID: 0}
     - target: {fileID: 1976554931690191154, guid: 9fa646e40b9137942ac3cf577b5a5192, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.5674372

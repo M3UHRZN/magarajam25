@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4510156127364537020}
   - component: {fileID: 2610283254743157399}
   - component: {fileID: 6257351827787476105}
+  - component: {fileID: 9151220362565590375}
   m_Layer: 0
   m_Name: "Biti\u015F Kap\u0131s\u0131"
   m_TagString: Untagged
@@ -134,3 +135,27 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.9375, y: 2}
   m_EdgeRadius: 0
+--- !u!114 &9151220362565590375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8271259322755881536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527a334e8132ff44c8611c7da1e6c29f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentLevelIndex: 1
+  nextLevelSceneName: LvL2
+  useAutoNextLevel: 1
+  playerLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  requireAllRobots: 0
+  requiredRobotCount: 0
+  showCompletionUI: 1
+  delayBeforeNextLevel: 2
+  showDebug: 1
+  showTriggerArea: 1

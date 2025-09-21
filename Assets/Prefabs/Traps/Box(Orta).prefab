@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6220100008109629345}
   - component: {fileID: 7286153404440577415}
   - component: {fileID: 3268090432535457459}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Box(Orta)
   m_TagString: Box
   m_Icon: {fileID: 0}

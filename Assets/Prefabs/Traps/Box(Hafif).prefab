@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 4317176345164195079}
   - component: {fileID: 2642838486274666861}
   - component: {fileID: 2537254349466908959}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Box(Hafif)
   m_TagString: Box
   m_Icon: {fileID: 0}

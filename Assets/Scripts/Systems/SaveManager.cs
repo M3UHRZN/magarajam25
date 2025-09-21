@@ -32,6 +32,60 @@ public static class SaveManager
         PlayerPrefs.DeleteKey(KeyHighestLevel);
         PlayerPrefs.Save();
     }
+
+    /// <summary>
+    /// Belirli bir seviyeyi tamamlandı olarak işaretle ve bir sonraki seviyeyi aç
+    /// </summary>
+    public static void CompleteLevel(int completedLevelIndex)
+    {
+        int nextLevelIndex = completedLevelIndex + 1;
+        SetHighestUnlockedLevel(nextLevelIndex);
+        Debug.Log($"🎯 Level {completedLevelIndex} completed! Level {nextLevelIndex} unlocked.");
+    }
+
+    /// <summary>
+    /// Belirli bir seviyenin açık olup olmadığını kontrol et
+    /// </summary>
+    public static bool IsLevelUnlocked(int levelIndex)
+    {
+        return levelIndex <= GetHighestUnlockedLevel();
+    }
+
+    /// <summary>
+    /// Toplam seviye sayısını al (PlayPanelController'dan)
+    /// </summary>
+    public static int GetTotalLevelCount()
+    {
+        // PlayPanelController'dan seviye sayısını al
+        var playPanel = UnityEngine.Object.FindFirstObjectByType<PlayPanelController>();
+        if (playPanel != null)
+        {
+            // Reflection ile levelSceneNames dizisini al
+            var field = typeof(PlayPanelController).GetField("levelSceneNames", 
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            
+            if (field != null)
+            {
+                string[] levelScenes = field.GetValue(playPanel) as string[];
+                if (levelScenes != null)
+                {
+                    return levelScenes.Length;
+                }
+            }
+        }
+        
+        return 1; // Varsayılan olarak en az 1 seviye var
+    }
+
+    /// <summary>
+    /// Oyunun tamamlanıp tamamlanmadığını kontrol et
+    /// </summary>
+    public static bool IsGameCompleted()
+    {
+        int totalLevels = GetTotalLevelCount();
+        int highestUnlocked = GetHighestUnlockedLevel();
+        return highestUnlocked > totalLevels;
+    }
 }
 
 

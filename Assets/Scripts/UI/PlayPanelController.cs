@@ -19,11 +19,20 @@ public class PlayPanelController : MonoBehaviour
     [Header("Config")]
     public string firstLevelScene = "SampleScene";
     public string[] levelSceneNames; // Bölümler sekmesinde listelenecek sahneler
+    
+    [Header("Level Progression")]
+    public bool autoRefreshOnEnable = true; // Panel açıldığında otomatik güncelle
 
     private void OnEnable()
     {
         RefreshPrimaryButton();
         SetupButtons();
+        
+        // Seviye listesini otomatik güncelle
+        if (autoRefreshOnEnable && levelsPanel != null && levelsPanel.activeInHierarchy)
+        {
+            BuildLevelsList();
+        }
     }
 
     private void OnDisable()
@@ -80,6 +89,17 @@ public class PlayPanelController : MonoBehaviour
         if (levelsPanel != null) levelsPanel.SetActive(true);
         BuildLevelsList();
     }
+    
+    /// <summary>
+    /// Seviye listesini manuel olarak güncelle (dışarıdan çağrılabilir)
+    /// </summary>
+    public void RefreshLevelsList()
+    {
+        if (levelsPanel != null && levelsPanel.activeInHierarchy)
+        {
+            BuildLevelsList();
+        }
+    }
 
     private void ClosePanel()
     {
@@ -108,7 +128,17 @@ public class PlayPanelController : MonoBehaviour
             bool unlocked = (i + 1) <= highest;
             if (txt != null)
             {
-                txt.text = unlocked ? $"Seviye {i + 1}" : $"Seviye {i + 1} (Kilitli)";
+                // Seviye durumuna göre metin ayarla
+                if (unlocked)
+                {
+                    txt.text = $"Seviye {i + 1}";
+                    txt.color = Color.white; // Açık seviyeler beyaz
+                }
+                else
+                {
+                    txt.text = $"Seviye {i + 1} (Kilitli)";
+                    txt.color = Color.gray; // Kilitli seviyeler gri
+                }
             }
 
             btn.interactable = unlocked;
@@ -145,6 +175,8 @@ public class PlayPanelController : MonoBehaviour
                 // Bilinmeyen sahne için varsayılan seviye müziği
                 MusicLibrary.Instance.PlayLevelMusic(0);
             }
+            
+            Debug.Log($"🎵 Menüden müzik başlatıldı: {MusicLibrary.Instance.GetCurrentMusicTypeDetailed()}");
         }
         
         SceneManager.LoadScene(sceneName);

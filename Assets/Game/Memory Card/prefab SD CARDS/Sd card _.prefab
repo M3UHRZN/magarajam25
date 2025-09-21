@@ -139,7 +139,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cardData: {fileID: 11400000, guid: ae36246026d009c4790b7a0588638cd7, type: 2}
   autoCollect: 1
-  collectRadius: 2
+  collectRadius: 0.5
   playerLayer:
     serializedVersion: 2
     m_Bits: 64

@@ -181,7 +181,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   collectEffect: {fileID: 0}
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 5d71eac0fe88af848955a62ae4606ac4, type: 3}
   collectAnimationDuration: 0.5
   floatAnimation: 1
   floatSpeed: 2

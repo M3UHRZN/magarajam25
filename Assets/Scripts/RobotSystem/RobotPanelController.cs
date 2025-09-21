@@ -39,7 +39,7 @@ public class RobotPanelController : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.OnRobotCountChanged += OnRobotCountChanged;
-            robotManager.OnFocusModeChanged += OnFocusModeChanged;
+            // Focus mode artık yok, event kaldırıldı
         }
         
         // UI referanslarını otomatik bul
@@ -58,7 +58,7 @@ public class RobotPanelController : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.OnRobotCountChanged -= OnRobotCountChanged;
-            robotManager.OnFocusModeChanged -= OnFocusModeChanged;
+            // Focus mode artık yok, event kaldırıldı
         }
     }
     
@@ -135,10 +135,6 @@ public class RobotPanelController : MonoBehaviour
         UpdateRobotPanel();
     }
     
-    private void OnFocusModeChanged(bool focusActive)
-    {
-        UpdateRobotPanel();
-    }
     
     #endregion
     
@@ -195,9 +191,8 @@ public class RobotPanelController : MonoBehaviour
                 Sprite targetSprite = GetRobotSprite(status);
                 robotImages[i].sprite = targetSprite;
                 
-                // Focus mode highlight
-                bool focusActive = robotManager.GetFocusModeActive();
-                robotImages[i].color = focusActive ? Color.yellow : Color.white;
+                // Focus mode artık yok, normal renk göster
+                robotImages[i].color = Color.white;
             }
         }
     }

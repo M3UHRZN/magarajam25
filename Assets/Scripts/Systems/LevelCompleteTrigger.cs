@@ -20,7 +20,9 @@ public class LevelCompleteTrigger : MonoBehaviour
     
     [Header("UI Settings")]
     [SerializeField] private bool showCompletionUI = true;
-    [SerializeField] private float delayBeforeNextLevel = 2f; // Sonraki seviyeye geçmeden önce bekleme süresi
+    [SerializeField] private bool showLoadingUI = true; // LoadingUI göster
+    [SerializeField] private GameObject loadingCanvas; // Loading canvas referansı
+    [SerializeField] private float delayBeforeNextLevel = 5f; // Sonraki seviyeye geçmeden önce bekleme süresi
     
     [Header("Debug")]
     [SerializeField] private bool showDebug = true;
@@ -173,11 +175,24 @@ public class LevelCompleteTrigger : MonoBehaviour
     
     private void ShowCompletionUI()
     {
-        // Basit bir completion mesajı göster
-        Debug.Log($"🎉 Seviye {currentLevelIndex} Tamamlandı! Sonraki seviyeye geçiliyor...");
+        if (showLoadingUI)
+        {
+            // LoadingUI.Instance kullan
+            if (LoadingUI.Instance != null)
+            {
+                LoadingUI.Instance.ShowLoading($"Seviye {currentLevelIndex} Tamamlandı!");
+            }
+            // Fallback: Canvas referansı varsa onu kullan
+            else if (loadingCanvas != null)
+            {
+                loadingCanvas.SetActive(true);
+            }
+        }
         
-        // Burada daha gelişmiş UI gösterebilirsiniz
-        // Örneğin: Completion panel, yıldızlar, skor vs.
+        if (showCompletionUI)
+        {
+            Debug.Log($"🎉 Seviye {currentLevelIndex} Tamamlandı! Sonraki seviyeye geçiliyor...");
+        }
     }
     
     private void LoadNextLevel()
@@ -185,6 +200,20 @@ public class LevelCompleteTrigger : MonoBehaviour
         if (showDebug)
         {
             Debug.Log($"🎯 Loading next level: {nextLevelSceneName}");
+        }
+        
+        // LoadingUI'yi gizle
+        if (showLoadingUI)
+        {
+            if (LoadingUI.Instance != null)
+            {
+                LoadingUI.Instance.HideLoading();
+            }
+            // Fallback: Canvas referansı varsa onu kullan
+            else if (loadingCanvas != null)
+            {
+                loadingCanvas.SetActive(false);
+            }
         }
         
         // Seviye müziği başlat (eğer MusicLibrary varsa)

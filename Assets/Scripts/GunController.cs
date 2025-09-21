@@ -19,6 +19,7 @@ public class GunController : MonoBehaviour
     [SerializeField] public float pushForce = 15f; // Made public for ChipSystem access
     [SerializeField] public float pullForce = 10f; // Made public for ChipSystem access
     [SerializeField] public float effectRadius = 2f; // Made public for ChipSystem access
+    [SerializeField] private Transform gunPoint; // Silahın ateşlendiği nokta
     
     // Orijinal değerler (chip efektleri için)
     [Header("Original Values (Don't Modify)")]
@@ -118,7 +119,7 @@ public class GunController : MonoBehaviour
     private void ExecuteGunEffect(Vector3 direction, GunEffectType effectType)
     {
         // Perform raycast to find target point
-        Vector3 startPos = transform.position;
+        Vector3 startPos = gunPoint != null ? gunPoint.position : transform.position;
         RaycastHit2D hit = Physics2D.Raycast(startPos, direction, gunRange, obstacleLayer);
         
         Vector3 targetPoint = hit.collider != null ? hit.point : startPos + direction * gunRange;
@@ -427,7 +428,14 @@ public class GunController : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Vector3 fireDirection = GetFireDirection();
-        Vector3 startPos = transform.position;
+        Vector3 startPos = gunPoint != null ? gunPoint.position : transform.position;
+        
+        // Draw gun point
+        if (gunPoint != null)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(gunPoint.position, 0.2f);
+        }
         
         // Draw gun range
         Gizmos.color = Color.red;

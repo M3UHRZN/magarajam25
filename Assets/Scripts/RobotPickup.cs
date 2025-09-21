@@ -27,6 +27,7 @@ public class RobotPickup : MonoBehaviour
     private RobotManager robotManager;
     private AudioSource audioSource;
     private Collider2D pickupCollider;
+    private PlayerController playerController;
     
     // State
     private bool isCollected = false;
@@ -37,6 +38,7 @@ public class RobotPickup : MonoBehaviour
     private void Awake()
     {
         robotManager = FindFirstObjectByType<RobotManager>();
+        playerController = FindFirstObjectByType<PlayerController>();
         audioSource = GetComponent<AudioSource>();
         pickupCollider = GetComponent<Collider2D>();
         
@@ -107,10 +109,29 @@ public class RobotPickup : MonoBehaviour
     
     private void PlayCollectionEffects()
     {
-        // Play sound effect
-        if (audioSource != null && collectSound != null)
+        // Play sound effect using player's audio source
+        if (collectSound != null)
         {
-            audioSource.PlayOneShot(collectSound);
+            if (playerController != null)
+            {
+                AudioSource playerAudioSource = playerController.GetComponent<AudioSource>();
+                if (playerAudioSource != null)
+                {
+                    playerAudioSource.PlayOneShot(collectSound);
+                }
+                else
+                {
+                    Debug.LogWarning("Player AudioSource not found, using pickup's AudioSource");
+                    if (audioSource != null)
+                        audioSource.PlayOneShot(collectSound);
+                }
+            }
+            else
+            {
+                Debug.LogWarning("PlayerController not found, using pickup's AudioSource");
+                if (audioSource != null)
+                    audioSource.PlayOneShot(collectSound);
+            }
         }
         
         // Spawn particle effect

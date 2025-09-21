@@ -112,9 +112,8 @@ public class RobotUI : MonoBehaviour
     {
         if (robotImage == null || robotManager == null) return;
         
-        // Focus mode aktifse highlight göster
-        bool focusActive = robotManager.GetFocusModeActive();
-        robotImage.color = focusActive ? highlightColor : normalColor;
+        // Focus mode artık yok, normal renk göster
+        robotImage.color = normalColor;
     }
     
     #endregion

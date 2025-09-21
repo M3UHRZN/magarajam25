@@ -320,7 +320,7 @@ public class AccessiblePlatform : MonoBehaviour
             {
                 // Robot'u platform yanına taşı
                 Vector3 exitPosition = transform.position + Vector3.right * 2f;
-                robot.MoveTo(exitPosition);
+                robot.MoveToPosition(exitPosition);
             }
         }
         

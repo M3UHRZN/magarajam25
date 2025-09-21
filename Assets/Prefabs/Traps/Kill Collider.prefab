@@ -55,6 +55,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   showDebug: 1
+  audioSource: {fileID: 0}
+  playerDeathSound: {fileID: 8300000, guid: b475b385fc80f8b43bb19eef949132f7, type: 3}
+  robotDeathSound: {fileID: 8300000, guid: 3976cb5846a9bd647826f1453f36c497, type: 3}
 --- !u!61 &267453749410368011
 BoxCollider2D:
   m_ObjectHideFlags: 0

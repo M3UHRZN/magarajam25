@@ -375,7 +375,7 @@ public class Robot : MonoBehaviour
     /// <summary>
     /// Command robot to move to target position
     /// </summary>
-    public void MoveTo(Vector3 position)
+    public void MoveToPosition(Vector3 position)
     {
         // Eğer robot yukarı hareket modundaysa, MoveTo komutlarını engelle
         if (currentState == RobotState.InUpwardMovement)

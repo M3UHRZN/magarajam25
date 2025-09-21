@@ -44,7 +44,7 @@ MonoBehaviour:
     displayDuration: 1.5
     useTypewriterEffect: 1
     balloonPosition: 0
-  - speaker: 0
+  - speaker: 1
     text: "Kim de\u011Fil Sim haha. \u015Eimdi m\xFCsaadenle...\r"
     voiceClip: {fileID: 8300000, guid: 8eb91bf198cc8b844b7c7130c50ac76b, type: 3}
     volume: 1
@@ -70,7 +70,7 @@ MonoBehaviour:
       iyi olur zaten ba\u015Fka bir se\xE7ene\u011Fin yok."
     voiceClip: {fileID: 8300000, guid: 648ec59ed8b1e3247bfb128c008b3bef, type: 3}
     volume: 1
-    displayDuration: 12
+    displayDuration: 9
     useTypewriterEffect: 1
     balloonPosition: 0
   - speaker: 1
@@ -81,7 +81,7 @@ MonoBehaviour:
     displayDuration: 8
     useTypewriterEffect: 1
     balloonPosition: 0
-  - speaker: 1
+  - speaker: 0
     text: "Ad\u0131m\u0131 nereden biliyorsun?"
     voiceClip: {fileID: 0}
     volume: 0
@@ -91,13 +91,6 @@ MonoBehaviour:
   - speaker: 1
     text: "Unutma art\u0131k birbirimize ba\u011Fl\u0131y\u0131z."
     voiceClip: {fileID: 8300000, guid: ac0f921157e57c747be38cfd8d8fceda, type: 3}
-    volume: 1
-    displayDuration: 6
-    useTypewriterEffect: 1
-    balloonPosition: 0
-  - speaker: 1
-    text: "Unutma art\u0131k birbirimize ba\u011Fl\u0131y\u0131z."
-    voiceClip: {fileID: 8300000, guid: bb0dfe31637aab54eb1a265cdc5ea7b5, type: 3}
     volume: 1
     displayDuration: 6
     useTypewriterEffect: 1

@@ -818,7 +818,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &157099358
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1135,7 +1135,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -859.54, y: -402}
+  m_AnchoredPosition: {x: -859.53, y: -386}
   m_SizeDelta: {x: 148.88, y: 55.659}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!331 &222515253
@@ -4719,8 +4719,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -859.53, y: -83}
-  m_SizeDelta: {x: 155.0475, y: 71.761}
+  m_AnchoredPosition: {x: -859.53, y: -70}
+  m_SizeDelta: {x: 155.0475, y: 63.5916}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1149416753
 GameObject:
@@ -5699,7 +5699,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1306081151
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7820,7 +7820,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: -1090186259
   m_SortingLayer: 2
-  m_SortingOrder: 10
+  m_SortingOrder: 100
   m_Sprite: {fileID: 21300000, guid: 63de8e5550e2fb7459f5a1f740011713, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -8249,7 +8249,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 1114724055
   m_SortingLayer: 3
-  m_SortingOrder: 0
+  m_SortingOrder: 100
   m_Sprite: {fileID: 21300000, guid: 1ff6e1080e2cf8242b9ce8a68bd6d8cb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -8733,7 +8733,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -712.0582, y: -244}
+  m_AnchoredPosition: {x: -712.05, y: -230}
   m_SizeDelta: {x: 394.9536, y: 151.4555}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1896863859

@@ -236,6 +236,7 @@ public class PlayerController : MonoBehaviour
             
         if (gunPullAction != null)
             gunPullAction.performed += OnGunPullPressed;
+            
     }
     
     private void EnableInputActions()
@@ -430,6 +431,7 @@ public class PlayerController : MonoBehaviour
     {
         HandleShoot("Pull");
     }
+    
     
     /// <summary>
     /// Tek bir shoot handler - double triggering'i önler

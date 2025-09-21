@@ -840,23 +840,13 @@ MonoBehaviour:
   levelsPanel: {fileID: 0}
   levelsContainer: {fileID: 132101039}
   levelButtonPrefab: {fileID: 4700452998939645597, guid: 9e613aa2ba2190646a3765fd8877b9c9, type: 3}
-  firstLevelScene: MeuTestScene
+  firstLevelScene: LvL1
   levelSceneNames:
-  - MeuTestScene
-  - MeuTestScene 1
-  - Seviye 3
-  - Seviye 4
-  - Seviye 5
-  - Seviye 6
-  - Seviye 7
-  - Seviye 8
-  - Seviye 9
-  - Seviye 10
-  - Seviye 11
-  - Seviye 12
-  - Seviye 13
-  - Seviye 15
-  - Seviye 16
+  - LvL1
+  - LvL2
+  - LvL3
+  - LvL4
+  - LvL5
   autoRefreshOnEnable: 1
 --- !u!224 &157099359
 RectTransform:

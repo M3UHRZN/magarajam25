@@ -249,7 +249,7 @@ MonoBehaviour:
     volume: 1
   - trackName: 
     audioClip: {fileID: 8300000, guid: aaa984041a7aad244b04492c6731d163, type: 3}
-    loop: 0
+    loop: 1
     volume: 1
   loadingMusicTracks:
   - trackName: 

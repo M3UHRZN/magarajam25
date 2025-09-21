@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1630e51c81d854f42a2e63705a63b677, type: 3}
   m_Name: A 7
   m_EditorClassIdentifier: 
-  cardName: 
-  cardImage: {fileID: 0}
-  cardText: 
-  cardID: 
+  cardName: Final
+  cardImage: {fileID: 21300000, guid: 982cc33abb0698a42b570e6dce148de1, type: 3}
+  cardText: ....
+  cardID: .....
   location: 
   importance: 1

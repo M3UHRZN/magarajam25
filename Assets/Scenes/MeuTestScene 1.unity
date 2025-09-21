@@ -1111,6 +1111,10 @@ MonoBehaviour:
   pushForce: 15
   pullForce: 10
   effectRadius: 2
+  originalGunRange: 0
+  originalPushForce: 0
+  originalPullForce: 0
+  originalEffectRadius: 0
   affectableLayer:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1153,6 +1157,8 @@ MonoBehaviour:
   groundCheckRadius: 0.2
   animator: {fileID: 231803695}
   spriteRenderer: {fileID: 0}
+  restartUI: {fileID: 0}
+  shootCooldownDuration: 0.6
   currentState: 0
 --- !u!114 &156795051
 MonoBehaviour:
@@ -2141,6 +2147,13 @@ MonoBehaviour:
   chipIconImage: {fileID: 208489477}
   chipNameText: {fileID: 0}
   emptySlotIndicator: {fileID: 0}
+  chipSlotLockedSprite: {fileID: 0}
+  chipSlotUnlockedSprite: {fileID: 0}
+  chipSlotDoubleJumpSprite: {fileID: 0}
+  chipSlotGunEnhancementSprite: {fileID: 0}
+  chipSlotRobotJumpBoostSprite: {fileID: 0}
+  chipSlotRobotSpeedBoostSprite: {fileID: 0}
+  chipSlotAccessiblePlatformSprite: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   highlightColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   occupiedColor: {r: 0, g: 1, b: 0, a: 1}
@@ -4497,6 +4510,13 @@ MonoBehaviour:
   chipIconImage: {fileID: 1367511112}
   chipNameText: {fileID: 0}
   emptySlotIndicator: {fileID: 0}
+  chipSlotLockedSprite: {fileID: 0}
+  chipSlotUnlockedSprite: {fileID: 0}
+  chipSlotDoubleJumpSprite: {fileID: 0}
+  chipSlotGunEnhancementSprite: {fileID: 0}
+  chipSlotRobotJumpBoostSprite: {fileID: 0}
+  chipSlotRobotSpeedBoostSprite: {fileID: 0}
+  chipSlotAccessiblePlatformSprite: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   highlightColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   occupiedColor: {r: 0, g: 1, b: 0, a: 1}
@@ -7275,6 +7295,13 @@ MonoBehaviour:
   chipIconImage: {fileID: 1293309183}
   chipNameText: {fileID: 0}
   emptySlotIndicator: {fileID: 0}
+  chipSlotLockedSprite: {fileID: 0}
+  chipSlotUnlockedSprite: {fileID: 0}
+  chipSlotDoubleJumpSprite: {fileID: 0}
+  chipSlotGunEnhancementSprite: {fileID: 0}
+  chipSlotRobotJumpBoostSprite: {fileID: 0}
+  chipSlotRobotSpeedBoostSprite: {fileID: 0}
+  chipSlotAccessiblePlatformSprite: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   highlightColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   occupiedColor: {r: 0, g: 1, b: 0, a: 1}
@@ -9915,6 +9942,13 @@ MonoBehaviour:
   robotSpawnPoint: {fileID: 522804523}
   robotMoveSpeed: 3
   commandRange: 13.8
+  robotSpawnPoints:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   focusCursor: {fileID: 774192907}
   walkableLayer:
     serializedVersion: 2
@@ -10573,6 +10607,9 @@ MonoBehaviour:
   platformObject: {fileID: 283218286}
   platformTrigger: {fileID: 1722693949}
   countText: {fileID: 1033432303}
+  platformSprite: {fileID: 0}
+  noRobotSprite: {fileID: 0}
+  enoughRobotSprite: {fileID: 0}
 --- !u!4 &1722693948
 Transform:
   m_ObjectHideFlags: 0
@@ -10854,6 +10891,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   chipData: {fileID: 11400000, guid: 203c69a7bc5d2c34ca0cb5333534716e, type: 2}
+  isRobotPickup: 0
+  robotId: -1
   spriteRenderer: {fileID: 4262466963350206016, guid: 6c5ac6d0c6c6e0644ba4a356475fdf8e, type: 3}
   glowEffect: {fileID: 0}
   floatHeight: 0.5

@@ -36,6 +36,16 @@ public class MusicLibrary : MonoBehaviour
     public bool autoPlay = true;
     public bool dontDestroyOnLoad = true; // Sahne değişimlerinde korun
     
+    [Header("Level Music Continuity")]
+    public bool continueLevelMusicAcrossScenes = true; // Seviye müziklerini sahne geçişlerinde devam ettir
+    public bool continueLoadingMusicAcrossScenes = false; // Yükleme müziklerini sahne geçişlerinde devam ettir
+    
+    // Music continuity tracking
+    private bool isPlayingLevelMusic = false;
+    private bool isPlayingLoadingMusic = false;
+    private string lastLevelMusicName = "";
+    private string lastLoadingMusicName = "";
+    
     private void Awake()
     {
         // Singleton pattern - sahne değişimlerinde korun
@@ -80,8 +90,8 @@ public class MusicLibrary : MonoBehaviour
             AudioSettingsManager.Instance.OnMusicVolumeChanged += OnMusicVolumeChanged;
         }
         
-        // İlk müziği çal
-        if (autoPlay && musicTracks.Length > 0)
+        // İlk müziği çal (sadece ilk kez başlatılıyorsa)
+        if (autoPlay && musicTracks.Length > 0 && !isPlaying)
         {
             PlayTrack(0);
         }
@@ -164,6 +174,8 @@ public class MusicLibrary : MonoBehaviour
             audioSource.Stop();
         }
         isPlaying = false;
+        isPlayingLevelMusic = false;
+        isPlayingLoadingMusic = false;
     }
     
     /// <summary>
@@ -255,7 +267,18 @@ public class MusicLibrary : MonoBehaviour
             MusicTrack track = levelMusicTracks[levelIndex];
             if (track.audioClip != null)
             {
+                // Eğer aynı seviye müziği çalıyorsa ve continuity aktifse, devam et
+                if (continueLevelMusicAcrossScenes && isPlayingLevelMusic && 
+                    lastLevelMusicName == track.trackName && audioSource.isPlaying)
+                {
+                    Debug.Log($"Seviye müziği devam ediyor: {track.trackName}");
+                    return;
+                }
+                
                 PlayMusicTrack(track);
+                isPlayingLevelMusic = true;
+                isPlayingLoadingMusic = false;
+                lastLevelMusicName = track.trackName;
                 Debug.Log($"Seviye müziği çalıyor: {track.trackName}");
             }
             else
@@ -279,7 +302,18 @@ public class MusicLibrary : MonoBehaviour
             MusicTrack track = loadingMusicTracks[loadingIndex];
             if (track.audioClip != null)
             {
+                // Eğer aynı yükleme müziği çalıyorsa ve continuity aktifse, devam et
+                if (continueLoadingMusicAcrossScenes && isPlayingLoadingMusic && 
+                    lastLoadingMusicName == track.trackName && audioSource.isPlaying)
+                {
+                    Debug.Log($"Yükleme müziği devam ediyor: {track.trackName}");
+                    return;
+                }
+                
                 PlayMusicTrack(track);
+                isPlayingLoadingMusic = true;
+                isPlayingLevelMusic = false;
+                lastLoadingMusicName = track.trackName;
                 Debug.Log($"Yükleme müziği çalıyor: {track.trackName}");
             }
             else
@@ -412,5 +446,37 @@ public class MusicLibrary : MonoBehaviour
         }
         
         return "Bilinmeyen";
+    }
+    
+    /// <summary>
+    /// Müzik continuity durumunu kontrol eder
+    /// </summary>
+    public bool IsMusicContinuing()
+    {
+        return (continueLevelMusicAcrossScenes && isPlayingLevelMusic) || 
+               (continueLoadingMusicAcrossScenes && isPlayingLoadingMusic);
+    }
+    
+    /// <summary>
+    /// Müzik continuity ayarlarını günceller
+    /// </summary>
+    public void SetMusicContinuity(bool levelMusic, bool loadingMusic)
+    {
+        continueLevelMusicAcrossScenes = levelMusic;
+        continueLoadingMusicAcrossScenes = loadingMusic;
+        Debug.Log($"Müzik continuity ayarlandı - Seviye: {levelMusic}, Yükleme: {loadingMusic}");
+    }
+    
+    /// <summary>
+    /// Şu an çalan müzik türünü döndürür (detaylı)
+    /// </summary>
+    public string GetCurrentMusicTypeDetailed()
+    {
+        if (!isPlaying || audioSource.clip == null) return "Müzik Yok";
+        
+        string baseType = GetCurrentMusicType();
+        string continuity = IsMusicContinuing() ? " (Devam Ediyor)" : " (Yeni Başladı)";
+        
+        return baseType + continuity;
     }
 }

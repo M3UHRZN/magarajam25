@@ -12,8 +12,8 @@ public class PressurePlate : MonoBehaviour
     
     [Header("Visual Settings")]
     [SerializeField] private SpriteRenderer plateRenderer;
-    [SerializeField] private Color inactiveColor = Color.gray;
-    [SerializeField] private Color activeColor = Color.green;
+    [SerializeField] private Sprite inactiveSprite; // Pasif hal sprite'ı
+    [SerializeField] private Sprite activeSprite; // Aktif hal sprite'ı
     [SerializeField] private Transform detectionPoint;
     
     [Header("Events")]
@@ -239,7 +239,25 @@ public class PressurePlate : MonoBehaviour
     {
         if (plateRenderer == null) return;
         
-        plateRenderer.color = isActivated ? activeColor : inactiveColor;
+        // Sprite değişimi
+        if (isActivated)
+        {
+            // Aktif sprite
+            if (activeSprite != null)
+            {
+                plateRenderer.sprite = activeSprite;
+                Debug.Log($"🟢 PressurePlate {name}: Sprite changed to ACTIVE");
+            }
+        }
+        else
+        {
+            // Pasif sprite
+            if (inactiveSprite != null)
+            {
+                plateRenderer.sprite = inactiveSprite;
+                Debug.Log($"🔴 PressurePlate {name}: Sprite changed to INACTIVE");
+            }
+        }
     }
     
     #endregion

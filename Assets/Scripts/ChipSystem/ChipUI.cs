@@ -13,6 +13,13 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
     [SerializeField] private TextMeshProUGUI chipNameText;
     [SerializeField] private Image backgroundImage;
     
+    [Header("Chip Sprites")]
+    [SerializeField] private Sprite doubleJumpChipSprite;
+    [SerializeField] private Sprite gunEnhancementChipSprite;
+    [SerializeField] private Sprite robotJumpBoostChipSprite;
+    [SerializeField] private Sprite robotSpeedBoostChipSprite;
+    [SerializeField] private Sprite accessiblePlatformChipSprite;
+    
     [Header("Drag Settings")]
     [SerializeField] private float dragScale = 1.2f;
     [SerializeField] private Canvas dragCanvas;
@@ -106,9 +113,21 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
             ChipSlotUI chipSlot = dropTarget.GetComponent<ChipSlotUI>();
             if (chipSlot != null)
             {
-                // Chip'i slot'a yerleştir
-                PlaceChipInSlot(chipSlot);
-                return;
+                // Slot açık mı kontrol et
+                if (chipSlot.IsActive && chipSlot.IsSlotUnlocked())
+                {
+                    // Açık slot'a chip'i yerleştir
+                    PlaceChipInSlot(chipSlot);
+                    return;
+                }
+                else
+                {
+                    // Kilitli slot'a bırakıldı - orijinal pozisyona dön
+                    Debug.Log($"🔧 Cannot place chip in locked slot - returning to container");
+                    ReturnToOriginalPosition();
+                    OnChipDragEnded?.Invoke(this);
+                    return;
+                }
             }
         }
         
@@ -142,22 +161,50 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
     }
     
     /// <summary>
-    /// Chip'i slot'a yerleştir
+    /// Chip'i slot'a yerleştir (swap desteği ile)
     /// </summary>
-    private void PlaceChipInSlot(ChipSlotUI chipSlot)
+    public void PlaceChipInSlot(ChipSlotUI chipSlot)
     {
+        // Güvenlik kontrolleri
         if (chipSlot == null || chipData == null) return;
+        if (this == null) return;
         
-        // Chip'i slot'a yerleştir
-        chipSlot.PlaceChip(chipData);
+        // GameObject referansını önceden al
+        GameObject currentGameObject = null;
+        try
+        {
+            currentGameObject = this.gameObject;
+        }
+        catch
+        {
+            Debug.LogWarning("ChipUI gameObject already destroyed");
+            return;
+        }
         
-        // Envanterden chip'i kaldır
+        if (currentGameObject == null) return;
+        
+        // Chip'i slot'a yerleştir ve önceki chip'i al
+        ChipData previousChip = chipSlot.PlaceChip(chipData);
+        
+        // Envanterden bu chip'i kaldır (destroy'dan önce!)
         RemoveFromInventory();
         
-        // Bu UI'yi yok et (artık slot'ta)
-        Destroy(gameObject);
+        // Eğer önceki chip varsa, onu envantere ekle
+        if (previousChip != null)
+        {
+            AddChipToInventory(previousChip);
+        }
         
-        Debug.Log($"🔧 Chip placed in slot: {chipData.chipName}");
+        // Chip adını sakla (destroy'dan önce)
+        string chipName = chipData != null ? chipData.chipName : "Unknown";
+        
+        // Bu UI'yi destroy et (container'da görünmemesi için)
+        if (currentGameObject != null)
+        {
+            Destroy(currentGameObject);
+        }
+        
+        Debug.Log($"🔧 Chip placed in slot: {chipName}");
     }
     
     /// <summary>
@@ -169,6 +216,18 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
         if (chipCollector != null)
         {
             chipCollector.RemoveChipFromInventory(chipData);
+        }
+    }
+    
+    /// <summary>
+    /// Chip'i envantere ekle
+    /// </summary>
+    private void AddChipToInventory(ChipData chipData)
+    {
+        ChipCollector chipCollector = FindFirstObjectByType<ChipCollector>();
+        if (chipCollector != null)
+        {
+            chipCollector.AddChipBackToInventory(chipData);
         }
     }
     
@@ -190,41 +249,44 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
     {
         if (chipData == null) return;
         
-        // Chip icon'unu güncelle
+        // Chip sprite'ını güncelle (artık sadece sprite var, logo yok)
         if (chipIconImage != null)
         {
-            chipIconImage.sprite = chipData.GetChipIcon();
+            chipIconImage.sprite = GetChipSprite(chipData.chipType);
         }
         
-        // Chip adını güncelle
+        // Chip adını gizle (artık sprite'da gösteriliyor)
         if (chipNameText != null)
         {
-            chipNameText.text = chipData.chipName;
+            chipNameText.gameObject.SetActive(false);
         }
         
-        // Background rengini chip türüne göre ayarla
+        // Background'u şeffaf yap (artık sprite'da gösteriliyor)
         if (backgroundImage != null)
         {
-            backgroundImage.color = GetChipTypeColor(chipData.chipType);
+            backgroundImage.color = new Color(1f, 1f, 1f, 0f); // Şeffaf
         }
     }
     
-    private Color GetChipTypeColor(ChipType chipType)
+    /// <summary>
+    /// Chip türüne göre uygun chip sprite'ını döndürür
+    /// </summary>
+    private Sprite GetChipSprite(ChipType chipType)
     {
         switch (chipType)
         {
             case ChipType.DoubleJump:
-                return Color.blue;
-            case ChipType.SpeedBoost:
-                return Color.red;
-            case ChipType.HealthBoost:
-                return Color.green;
-            case ChipType.RobotCount:
-                return Color.yellow;
-            case ChipType.PlatformActivation:
-                return Color.magenta;
+                return doubleJumpChipSprite;
+            case ChipType.GunEnhancement:
+                return gunEnhancementChipSprite;
+            case ChipType.RobotJumpBoost:
+                return robotJumpBoostChipSprite;
+            case ChipType.RobotSpeedBoost:
+                return robotSpeedBoostChipSprite;
+            case ChipType.AccessiblePlatform:
+                return accessiblePlatformChipSprite;
             default:
-                return Color.white;
+                return doubleJumpChipSprite; // Fallback
         }
     }
     

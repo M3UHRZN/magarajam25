@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd13ad4df6ae472478481ad7eb7b48c2, type: 3}
+  m_Name: Robot Speed
+  m_EditorClassIdentifier: 
+  chipName: Robot Speed Boost
+  description: robot speed boost
+  icon: {fileID: 0}
+  doubleJumpIcon: {fileID: 21300000, guid: ccc4a761be474794aa34e8820d384ff4, type: 3}
+  gunEnhancementIcon: {fileID: 0}
+  robotJumpBoostIcon: {fileID: 0}
+  robotSpeedBoostIcon: {fileID: -949757489, guid: a37e8466236089c45b610370218b5353, type: 3}
+  robotWallClimbingIcon: {fileID: 0}
+  chipType: 3
+  requiredRobots: 1
+  isUnlocked: 1
+  chipColor: {r: 1, g: 1, b: 1, a: 1}
+  doubleJumpForce: 15
+  allowDoubleJump: 1
+  forceMultiplier: 2
+  rangeMultiplier: 2
+  jumpForceMultiplier: 2
+  jumpColliderRadius: 1.5
+  speedMultiplier: 1.5
+  speedColliderRadius: 5
+  climbSpeed: 2
+  wallDetectionRange: 0.6
+  wallLayerMask:
+    serializedVersion: 2
+    m_Bits: 1

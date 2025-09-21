@@ -349,5 +349,10 @@ MonoBehaviour:
   chipIconImage: {fileID: 3847601275256143498}
   chipNameText: {fileID: 8169337210184555602}
   backgroundImage: {fileID: 5600666804279543054}
+  doubleJumpChipSprite: {fileID: 7827579436300040957, guid: 520214ac4c3e61241a271680d28effe2, type: 3}
+  gunEnhancementChipSprite: {fileID: -9094253522268762140, guid: 57c410c51cb5a5348b26d412408a0fcf, type: 3}
+  robotJumpBoostChipSprite: {fileID: 5515261581635241793, guid: 0b98be5b34ac1fe4fabebe9e31fae331, type: 3}
+  robotSpeedBoostChipSprite: {fileID: -5097116932678321806, guid: 42141f2887726c9499a0f7858b350f3a, type: 3}
+  accessiblePlatformChipSprite: {fileID: 7253489358086228505, guid: 86f186eed66d93145a4955d4bc6ae8ae, type: 3}
   dragScale: 1.2
   dragCanvas: {fileID: 0}

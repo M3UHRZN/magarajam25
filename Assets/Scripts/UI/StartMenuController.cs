@@ -7,6 +7,7 @@ public class StartMenuController : MonoBehaviour
     public UnityEngine.UI.Button startButton;
     public TMPro.TextMeshProUGUI startButtonText;
     public UnityEngine.UI.Button settingsButton;
+    public UnityEngine.UI.Button creditsButton;
     public UnityEngine.UI.Button exitButton;
     
     [Header("Settings")]
@@ -20,6 +21,9 @@ public class StartMenuController : MonoBehaviour
     
     [Header("Play Panel")]
     public GameObject playPanel; // Oyna paneli (kapalı başlasın)
+    
+    [Header("Credits Panel")]
+    public CreditsPanel creditsPanel; // Credits paneli (kapalı başlasın)
 
     private void Start()
     {
@@ -29,6 +33,9 @@ public class StartMenuController : MonoBehaviour
             
         if (settingsButton != null)
             settingsButton.onClick.AddListener(OpenSettings);
+            
+        if (creditsButton != null)
+            creditsButton.onClick.AddListener(OpenCredits);
             
         if (exitButton != null)
             exitButton.onClick.AddListener(ExitGame);
@@ -56,6 +63,9 @@ public class StartMenuController : MonoBehaviour
             
         if (settingsButton != null)
             settingsButton.onClick.RemoveListener(OpenSettings);
+            
+        if (creditsButton != null)
+            creditsButton.onClick.RemoveListener(OpenCredits);
             
         if (exitButton != null)
             exitButton.onClick.RemoveListener(ExitGame);
@@ -89,6 +99,24 @@ public class StartMenuController : MonoBehaviour
         else
         {
             Debug.LogWarning("SettingsPanel referansı bulunamadı! Lütfen Inspector'da ayarlayın.");
+        }
+    }
+    
+    /// <summary>
+    /// Credits panelini açar
+    /// </summary>
+    public void OpenCredits()
+    {
+        Debug.Log("Credits açılıyor...");
+        PlayUIButtonSound();
+        
+        if (creditsPanel != null)
+        {
+            creditsPanel.OpenCredits();
+        }
+        else
+        {
+            Debug.LogWarning("CreditsPanel referansı bulunamadı! Lütfen Inspector'da ayarlayın.");
         }
     }
     

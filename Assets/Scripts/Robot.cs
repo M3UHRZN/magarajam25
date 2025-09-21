@@ -26,6 +26,11 @@ public class Robot : MonoBehaviour
     [SerializeField] private float interactionRange = 1f;
     [SerializeField] private LayerMask interactableLayer = 0;
     
+    [Header("Chip Boost Colliders")]
+    [SerializeField] private RobotJumpBoostCollider jumpBoostCollider;
+    [SerializeField] private RobotSpeedBoostCollider speedBoostCollider;
+    
+    
     // Components
     private Rigidbody2D rb;
     private RobotManager robotManager;
@@ -42,7 +47,9 @@ public class Robot : MonoBehaviour
     {
         Idle,
         Moving,
-        Interacting
+        Interacting,
+        Falling,        // Düşme durumu (gravity < 1)
+        InUpwardMovement // Yukarı hareket modunda (platform chip'i için)
     }
     
     [Header("State Info")]
@@ -61,10 +68,17 @@ public class Robot : MonoBehaviour
     [SerializeField] private float avoidanceRange = 1.5f; // Diğer robotlardan kaçınma mesafesi
     [SerializeField] private float avoidanceForce = 2f; // Kaçınma kuvveti
     
+    [Header("Fall Detection")]
+    [SerializeField] private float fallThreshold = 1f; // Gravity bu değerin altındaysa fall animasyonu
+    [SerializeField] private float gravityCheckInterval = 0.1f; // Gravity kontrol aralığı
+    private float lastGravityCheck = 0f;
+    
+    
     // Animation Hash IDs
     private static readonly int IdleHash = Animator.StringToHash("Idle");
     private static readonly int MovingHash = Animator.StringToHash("Moving");
     private static readonly int InteractingHash = Animator.StringToHash("Interacting");
+    private static readonly int FallHash = Animator.StringToHash("Fall");
     
     // Events
     public System.Action<Robot, RobotState> OnStateChanged;
@@ -87,6 +101,7 @@ public class Robot : MonoBehaviour
             animator = GetComponentInChildren<Animator>();
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            
             
         Debug.Log($"🤖 Robot Awake - Components found: RB={rb != null}, Animator={animator != null}, SpriteRenderer={spriteRenderer != null}");
     }
@@ -122,6 +137,8 @@ public class Robot : MonoBehaviour
     private void Start()
     {
         targetPosition = transform.position;
+        hasTarget = false;
+        currentSpeed = 0f;
         ChangeState(RobotState.Idle);
         
         // Set robot layer to avoid collision with other robots
@@ -198,6 +215,7 @@ public class Robot : MonoBehaviour
             UpdateMovement();
             UpdateState();
             CheckForInteractions();
+            CheckFallCondition(); // Gravity kontrolü ekle
         }
         HandleAnimations();
     }
@@ -323,6 +341,29 @@ public class Robot : MonoBehaviour
         robotManager = manager;
         robotId = id;
         
+        // CRITICAL: Ensure scale is properly set from prefab
+        // Get the prefab reference from RobotManager if possible
+        if (manager != null && manager.robotPrefab != null)
+        {
+            Vector3 prefabScale = manager.robotPrefab.transform.localScale;
+            transform.localScale = prefabScale;
+            originalScale = prefabScale;
+            
+            Debug.Log($"🤖 Robot {id} initialized with prefab scale: {prefabScale}");
+        }
+        else if (originalScale == Vector3.zero)
+        {
+            // Fallback to current scale if prefab not available
+            originalScale = transform.localScale;
+            if (originalScale == Vector3.zero)
+            {
+                originalScale = Vector3.one;
+                transform.localScale = Vector3.one;
+            }
+            
+            Debug.Log($"🤖 Robot {id} initialized with fallback scale: {originalScale}");
+        }
+        
         // Set initial position (hidden/collected state)
         gameObject.SetActive(false);
     }
@@ -336,16 +377,33 @@ public class Robot : MonoBehaviour
     /// </summary>
     public void MoveTo(Vector3 position)
     {
+        // Eğer robot yukarı hareket modundaysa, MoveTo komutlarını engelle
+        if (currentState == RobotState.InUpwardMovement)
+        {
+            Debug.Log($"🚫 Robot {name}: MoveTo blocked - in upward movement mode");
+            return;
+        }
+        
+        // Eğer robot falling durumundaysa, hareket etmesin
+        if (currentState == RobotState.Falling)
+        {
+            Debug.Log($"🚫 Robot {name}: MoveTo blocked - robot is falling");
+            return;
+        }
+        
         targetPosition = position;
         hasTarget = true;
         
+        // Robot hareket etmeye başlayacak, Moving durumuna geç
         if (currentState != RobotState.Interacting)
             ChangeState(RobotState.Moving);
+        
+        Debug.Log($"🤖 Robot {name}: MoveTo command received - target: {position}, current state: {currentState}");
     }
     
     private void UpdateMovement()
     {
-        if (!hasTarget || currentState == RobotState.Interacting) return;
+        if (!hasTarget || currentState == RobotState.Interacting || currentState == RobotState.InUpwardMovement || currentState == RobotState.Falling) return;
         
         Vector3 direction = (targetPosition - transform.position).normalized;
         float distance = Vector3.Distance(transform.position, targetPosition);
@@ -357,11 +415,16 @@ public class Robot : MonoBehaviour
             currentSpeed = 0f;
             rb.linearVelocity = Vector2.zero;
             
+            // Robot hedefe ulaştı, Idle durumuna geç
             if (currentState == RobotState.Moving)
                 ChangeState(RobotState.Idle);
             
             return;
         }
+        
+        // Robot hareket halinde, Moving durumunda olduğundan emin ol
+        if (currentState != RobotState.Moving)
+            ChangeState(RobotState.Moving);
         
         // Apply collision avoidance
         Vector2 avoidanceVector = CalculateAvoidanceForce();
@@ -456,7 +519,9 @@ public class Robot : MonoBehaviour
         
         OnStateChanged?.Invoke(this, newState);
         
-        Debug.Log($"Robot {robotId} state changed: {previousState} -> {newState}");
+        // Detaylı debug bilgisi
+        float currentGravity = rb != null ? Mathf.Abs(rb.gravityScale) : 0f;
+        Debug.Log($"🤖 Robot {robotId}: {previousState} → {newState} | Gravity: {currentGravity:F2} | Speed: {currentSpeed:F2} | HasTarget: {hasTarget} | IsMoving: {newState == RobotState.Moving && currentSpeed > 0.1f}");
     }
     
     #endregion
@@ -510,6 +575,46 @@ public class Robot : MonoBehaviour
     
     #endregion
     
+    #region Fall Detection
+    
+    /// <summary>
+    /// Gravity değerini kontrol et ve fall durumunu belirle
+    /// </summary>
+    private void CheckFallCondition()
+    {
+        if (rb == null) return;
+        
+        // Gravity kontrolü belirli aralıklarla yap
+        if (Time.time - lastGravityCheck < gravityCheckInterval) return;
+        lastGravityCheck = Time.time;
+        
+        // Gravity değerini kontrol et
+        float currentGravity = Mathf.Abs(rb.gravityScale);
+        
+        // Eğer gravity threshold'dan küçükse ve şu anda falling durumunda değilse
+        if (currentGravity < fallThreshold && currentState != RobotState.Falling)
+        {
+            ChangeState(RobotState.Falling);
+            Debug.Log($"🤖 Robot {robotId}: Gravity {currentGravity:F2} < {fallThreshold} - Entering Fall state");
+        }
+        // Eğer gravity normal değere döndüyse ve şu anda falling durumundaysa
+        else if (currentGravity >= fallThreshold && currentState == RobotState.Falling)
+        {
+            // Normal duruma dön (idle veya moving)
+            if (hasTarget && currentSpeed > 0.1f)
+            {
+                ChangeState(RobotState.Moving);
+            }
+            else
+            {
+                ChangeState(RobotState.Idle);
+            }
+            Debug.Log($"🤖 Robot {robotId}: Gravity {currentGravity:F2} >= {fallThreshold} - Exiting Fall state");
+        }
+    }
+    
+    #endregion
+    
     #region Animation
     
     private void HandleAnimations()
@@ -527,11 +632,28 @@ public class Robot : MonoBehaviour
             case RobotState.Interacting:
                 animator.Play(InteractingHash);
                 break;
+            case RobotState.Falling:
+                animator.Play(FallHash);
+                break;
+            case RobotState.InUpwardMovement:
+                // Platform chip için özel animasyon (şimdilik idle kullan)
+                animator.Play(IdleHash);
+                break;
         }
         
         // Set animation parameters
         animator.SetFloat("Speed", currentSpeed);
-        animator.SetBool("IsMoving", currentState == RobotState.Moving);
+        animator.SetBool("IsMoving", currentState == RobotState.Moving && currentSpeed > 0.1f);
+        animator.SetBool("IsFalling", currentState == RobotState.Falling);
+        
+        // Gravity değerini de parametre olarak gönder
+        if (rb != null)
+        {
+            animator.SetFloat("Gravity", Mathf.Abs(rb.gravityScale));
+        }
+        
+        // Debug bilgisi (sadece durum değiştiğinde göster)
+        // Debug.Log($"🤖 Robot {robotId}: State={currentState}, Speed={currentSpeed:F2}, Gravity={(rb != null ? Mathf.Abs(rb.gravityScale).ToString("F2") : "N/A")}, IsMoving={currentState == RobotState.Moving && currentSpeed > 0.1f}, IsFalling={currentState == RobotState.Falling}");
     }
     
     #endregion
@@ -566,6 +688,7 @@ public class Robot : MonoBehaviour
             isRecalling = false; // IMPORTANT: Start with recall disabled
             hasTarget = false;
             currentSpeed = 0f;
+            lastGravityCheck = 0f; // Reset gravity check timer
             
             // Reset sprite renderer
             if (spriteRenderer != null)
@@ -720,7 +843,84 @@ public class Robot : MonoBehaviour
             Gizmos.DrawLine(transform.position, targetPosition);
             Gizmos.DrawWireSphere(targetPosition, 0.2f);
         }
+        
     }
+    
+    #endregion
+    
+    #region Chip Boost Colliders
+    
+    /// <summary>
+    /// Chip boost collider control methods
+    /// </summary>
+    public void SetJumpBoostEnabled(bool enabled)
+    {
+        if (jumpBoostCollider != null)
+        {
+            jumpBoostCollider.SetEnabled(enabled);
+            Debug.Log($"🤖 Robot {name}: Jump boost collider {(enabled ? "enabled" : "disabled")}");
+        }
+    }
+    
+    public void SetSpeedBoostEnabled(bool enabled)
+    {
+        if (speedBoostCollider != null)
+        {
+            speedBoostCollider.SetEnabled(enabled);
+            Debug.Log($"🤖 Robot {name}: Speed boost collider {(enabled ? "enabled" : "disabled")}");
+        }
+    }
+    
+    public void SetJumpBoostSettings(float multiplier, float radius)
+    {
+        if (jumpBoostCollider != null)
+        {
+            jumpBoostCollider.SetMultiplier(multiplier);
+            jumpBoostCollider.SetRadius(radius);
+        }
+    }
+    
+    public void SetSpeedBoostSettings(float multiplier, float radius)
+    {
+        if (speedBoostCollider != null)
+        {
+            speedBoostCollider.SetMultiplier(multiplier);
+            speedBoostCollider.SetRadius(radius);
+        }
+    }
+    
+    /// <summary>
+    /// Robot'u yukarı hareket moduna geçir (platform chip'i için)
+    /// </summary>
+    public void SetUpwardMovementMode(bool enabled)
+    {
+        if (enabled)
+        {
+            ChangeState(RobotState.InUpwardMovement);
+            hasTarget = false; // Mevcut hedefi iptal et
+            Debug.Log($"🚀 Robot {name}: Entered upward movement mode");
+        }
+        else
+        {
+            ChangeState(RobotState.Idle);
+            Debug.Log($"🛑 Robot {name}: Exited upward movement mode");
+        }
+    }
+    
+    /// <summary>
+    /// Robot yukarı hareket modunda mı?
+    /// </summary>
+    public bool IsInUpwardMovementMode()
+    {
+        return currentState == RobotState.InUpwardMovement;
+    }
+    
+    
+    /// <summary>
+    /// Get references to boost colliders (for debugging)
+    /// </summary>
+    public RobotJumpBoostCollider GetJumpBoostCollider() => jumpBoostCollider;
+    public RobotSpeedBoostCollider GetSpeedBoostCollider() => speedBoostCollider;
     
     #endregion
 }

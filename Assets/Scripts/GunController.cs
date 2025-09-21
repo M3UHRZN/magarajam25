@@ -15,10 +15,17 @@ using UnityEngine;
 public class GunController : MonoBehaviour
 {
     [Header("Gun Settings")]
-    [SerializeField] private float gunRange = 8f;
-    [SerializeField] private float pushForce = 15f;
-    [SerializeField] private float pullForce = 10f;
-    [SerializeField] private float effectRadius = 2f;
+    [SerializeField] public float gunRange = 8f; // Made public for ChipSystem access
+    [SerializeField] public float pushForce = 15f; // Made public for ChipSystem access
+    [SerializeField] public float pullForce = 10f; // Made public for ChipSystem access
+    [SerializeField] public float effectRadius = 2f; // Made public for ChipSystem access
+    
+    // Orijinal değerler (chip efektleri için)
+    [Header("Original Values (Don't Modify)")]
+    [SerializeField] private float originalGunRange;
+    [SerializeField] private float originalPushForce;
+    [SerializeField] private float originalPullForce;
+    [SerializeField] private float originalEffectRadius;
     [SerializeField] private LayerMask affectableLayer = -1;
     
     [Header("Targeting")]
@@ -52,6 +59,12 @@ public class GunController : MonoBehaviour
     {
         playerController = GetComponent<PlayerController>();
         playerCamera = Camera.main;
+        
+        // Orijinal değerleri sakla (chip efektleri için)
+        originalGunRange = gunRange;
+        originalPushForce = pushForce;
+        originalPullForce = pullForce;
+        originalEffectRadius = effectRadius;
         
         // Setup audio source
         if (audioSource == null)
@@ -127,27 +140,6 @@ public class GunController : MonoBehaviour
     
     private void ApplyForceToObject(Collider2D target, Vector3 playerPos, Vector3 effectCenter, GunEffectType effectType)
     {
-        Rigidbody2D targetRb = target.GetComponent<Rigidbody2D>();
-        if (targetRb == null) 
-        {
-            Debug.Log($"No Rigidbody2D found on {target.name} - skipping");
-            return;
-        }
-        
-        // Check if Rigidbody is kinematic (can't be moved)
-        if (targetRb.bodyType == RigidbodyType2D.Kinematic)
-        {
-            Debug.Log($"{target.name} is kinematic - skipping");
-            return;
-        }
-        
-        // Check mass constraints
-        if (targetRb.mass < minObjectMass || targetRb.mass > maxObjectMass)
-        {
-            Debug.Log($"{target.name} mass {targetRb.mass} outside range {minObjectMass}-{maxObjectMass} - skipping");
-            return;
-        }
-        
         // Skip the player
         if (target.GetComponent<PlayerController>() != null)
         {
@@ -178,18 +170,64 @@ public class GunController : MonoBehaviour
                 return;
         }
         
+        // Try to apply force to Rigidbody2D first
+        Rigidbody2D targetRb = target.GetComponent<Rigidbody2D>();
+        if (targetRb != null)
+        {
+            // Check if Rigidbody is kinematic (can't be moved)
+            if (targetRb.bodyType == RigidbodyType2D.Kinematic)
+            {
+                Debug.Log($"{target.name} is kinematic - trying transform movement");
+                ApplyTransformMovement(target, forceDirection, forceStrength, effectType);
+                return;
+            }
+            
+            // Check mass constraints
+            if (targetRb.mass < minObjectMass || targetRb.mass > maxObjectMass)
+            {
+                Debug.Log($"{target.name} mass {targetRb.mass} outside range - trying transform movement");
+                ApplyTransformMovement(target, forceDirection, forceStrength, effectType);
+                return;
+            }
+            
+            // Calculate distance-based force multiplier
+            float distance = Vector3.Distance(playerPos, target.transform.position);
+            float distanceMultiplier = Mathf.Clamp01(1f - (distance / gunRange));
+            
+            // Calculate mass-based force multiplier
+            float massMultiplier = Mathf.Clamp01(maxObjectMass / targetRb.mass);
+            
+            // Apply force to Rigidbody
+            Vector2 finalForce = forceDirection * forceStrength * distanceMultiplier * massMultiplier;
+            targetRb.AddForce(finalForce, ForceMode2D.Impulse);
+            
+            Debug.Log($"Applied {effectType} force {finalForce.magnitude:F1} to Rigidbody {target.name}");
+        }
+        else
+        {
+            // No Rigidbody - try to move transform directly
+            Debug.Log($"No Rigidbody2D found on {target.name} - trying transform movement");
+            ApplyTransformMovement(target, forceDirection, forceStrength, effectType);
+        }
+    }
+    
+    /// <summary>
+    /// Transform'u doğrudan hareket ettir (Rigidbody olmayan objeler için)
+    /// </summary>
+    private void ApplyTransformMovement(Collider2D target, Vector3 forceDirection, float forceStrength, GunEffectType effectType)
+    {
         // Calculate distance-based force multiplier
-        float distance = Vector3.Distance(playerPos, target.transform.position);
+        float distance = Vector3.Distance(transform.position, target.transform.position);
         float distanceMultiplier = Mathf.Clamp01(1f - (distance / gunRange));
         
-        // Calculate mass-based force multiplier
-        float massMultiplier = Mathf.Clamp01(maxObjectMass / targetRb.mass);
+        // Calculate movement amount
+        float movementAmount = forceStrength * distanceMultiplier * Time.fixedDeltaTime * 0.1f; // Scale down for transform movement
         
-        // Apply force
-        Vector2 finalForce = forceDirection * forceStrength * distanceMultiplier * massMultiplier;
-        targetRb.AddForce(finalForce, ForceMode2D.Impulse);
+        // Apply movement to transform
+        Vector3 movement = forceDirection * movementAmount;
+        target.transform.position += movement;
         
-        Debug.Log($"Applied {effectType} force {finalForce.magnitude:F1} to {target.name}");
+        Debug.Log($"Applied {effectType} transform movement {movementAmount:F3} to {target.name}");
     }
     
     private bool HasLineOfSight(Vector3 from, Vector3 to)
@@ -363,6 +401,25 @@ public class GunController : MonoBehaviour
         effectRadius = Mathf.Max(0f, radius);
     }
     
+    /// <summary>
+    /// Orijinal değerlere dön
+    /// </summary>
+    public void ResetToOriginalValues()
+    {
+        gunRange = originalGunRange;
+        pushForce = originalPushForce;
+        pullForce = originalPullForce;
+        effectRadius = originalEffectRadius;
+    }
+    
+    /// <summary>
+    /// Orijinal değerleri al
+    /// </summary>
+    public (float gunRange, float pushForce, float pullForce, float effectRadius) GetOriginalValues()
+    {
+        return (originalGunRange, originalPushForce, originalPullForce, originalEffectRadius);
+    }
+    
     #endregion
     
     #region Debug
@@ -385,6 +442,7 @@ public class GunController : MonoBehaviour
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(startPos, gunRange);
     }
+    
     
     #endregion
 }

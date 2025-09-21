@@ -16,6 +16,9 @@ public class RobotPlatform : MonoBehaviour
     [SerializeField] private GameObject platformObject; // Açılıp kapanacak platform
     [SerializeField] private Collider2D platformTrigger; // Robot algılama alanı
     [SerializeField] private TextMeshPro countText; // "0 / 2" gösterecek text (3D TextMeshPro)
+    [SerializeField] private SpriteRenderer platformSprite; // Ana platform sprite'ı
+    [SerializeField] private Sprite noRobotSprite; // Robot yokken yeşil sprite
+    [SerializeField] private Sprite enoughRobotSprite; // Yeterli robot varken kırmızı sprite
     
     // Platform durumu
     private bool isPlatformActive = false;
@@ -80,6 +83,7 @@ public class RobotPlatform : MonoBehaviour
     private void Start()
     {
         UpdateCountDisplay();
+        UpdatePlatformSprite(0); // Başlangıçta yeşil sprite göster
     }
     
     private void Update()
@@ -180,7 +184,37 @@ public class RobotPlatform : MonoBehaviour
             countText.text = $"{robotsOnPlatform.Count} / {requiredRobotCount}";
         }
         
+        // Sprite'ı güncelle
+        UpdatePlatformSprite(robotsOnPlatform.Count);
+        
         OnRobotCountChanged?.Invoke(robotsOnPlatform.Count);
+    }
+    
+    /// <summary>
+    /// Platform sprite'ını robot sayısına göre güncelle
+    /// </summary>
+    private void UpdatePlatformSprite(int robotCount)
+    {
+        if (platformSprite == null) return;
+        
+        if (robotCount >= requiredRobotCount)
+        {
+            // Yeterli robot var - kırmızı sprite
+            if (enoughRobotSprite != null)
+            {
+                platformSprite.sprite = enoughRobotSprite;
+                Debug.Log($"🔴 RobotPlatform {name}: Sprite changed to RED (enough robots: {robotCount}/{requiredRobotCount})");
+            }
+        }
+        else
+        {
+            // Yeterli robot yok - yeşil sprite
+            if (noRobotSprite != null)
+            {
+                platformSprite.sprite = noRobotSprite;
+                Debug.Log($"🟢 RobotPlatform {name}: Sprite changed to GREEN (not enough robots: {robotCount}/{requiredRobotCount})");
+            }
+        }
     }
     
     #endregion

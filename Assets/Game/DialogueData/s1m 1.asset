@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ce356aca8d83f46af941d35f18a0c0, type: 3}
+  m_Name: s1m 1
+  m_EditorClassIdentifier: 
+  dialogueName: 
+  dialogueID: 3
+  dialogueLines:
+  - speaker: 1
+    text: "Hep b\xF6yle s\u0131k\u0131c\u0131 m\u0131s\u0131n? 100 y\u0131l\u0131n
+      ba\u015F\u0131 arkada\u015F buldum denk gelene bak\u2026"
+    voiceClip: {fileID: 8300000, guid: 648ec59ed8b1e3247bfb128c008b3bef, type: 3}
+    volume: 1
+    displayDuration: 8
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  playOnlyOnce: 1
+  destroyAfterPlay: 0

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1630e51c81d854f42a2e63705a63b677, type: 3}
+  m_Name: A 1
+  m_EditorClassIdentifier: 
+  cardName: "Ya\u015Fas\u0131n Sonsuz G\xFC\xE7!"
+  cardImage: {fileID: 21300000, guid: b4e489688dc65ca4ba72ff82794f197a, type: 3}
+  cardText: "2029 \u2013 D\xFCnyan\u0131n en b\xFCy\xFCk n\xFCkleer tesisi a\xE7\u0131ld\u0131.
+    Halk co\u015Fkuyla kutluyor;\r\ndevlet bu g\xFCc\xFC teknolojik ilerleme ve cayd\u0131r\u0131c\u0131
+    bir silah olarak sunuyordu. Kimse bilmiyordu ki, bu y\u0131k\u0131c\u0131 enerji
+    ve silah potansiyeli, k\u0131sa\r\nzamanda ekosistemi zorlayacak ve insanl\u0131\u011F\u0131
+    geri d\xF6n\xFC\u015Fs\xFCz bir felakete s\xFCr\xFCkleyecekti."
+  cardID: "ya\u015Fas\u0131n_sonsuz_g\xFC\xE7!"
+  location: 
+  importance: 1

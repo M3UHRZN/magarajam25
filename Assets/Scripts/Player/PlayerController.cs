@@ -104,6 +104,7 @@ public class PlayerController : MonoBehaviour
     
     // Walking sound
     private float walkSoundTimer = 0f;
+    private bool isPlayingWalkSound = false;
     
     // Events
     public System.Action<PlayerState> OnStateChanged;
@@ -160,6 +161,7 @@ public class PlayerController : MonoBehaviour
         UpdateState();
         UpdateAnimationTimers();
         UpdateAnimator();
+        UpdateWalkSoundTimer();
     }
     
     private void FixedUpdate()
@@ -591,13 +593,59 @@ public class PlayerController : MonoBehaviour
     private void HandleWalkingSound()
     {
         // Sadece yerdeyken ve hareket ederken ses çal
-        if (isGrounded && (currentState == PlayerState.Run || currentState == PlayerState.Idle) && walkSound != null && audioSource != null)
+        if (isGrounded && walkSound != null && audioSource != null)
         {
             // Hareket input'u varsa ve timer bittiyse ses çal
-            if (Mathf.Abs(moveInput.x) > 0.1f && walkSoundTimer <= 0f)
+            if (Mathf.Abs(moveInput.x) > 0.1f && walkSoundTimer <= 0f && !isPlayingWalkSound)
             {
-                audioSource.PlayOneShot(walkSound);
+                // Önceki sesi durdur (eğer çalıyorsa)
+                if (audioSource.isPlaying)
+                {
+                    audioSource.Stop();
+                }
+                
+                // Yeni sesi çal
+                audioSource.clip = walkSound;
+                audioSource.Play();
+                isPlayingWalkSound = true;
                 walkSoundTimer = walkSoundInterval;
+                
+                // Ses bittiğinde flag'i sıfırla (timer ile)
+                walkSoundTimer = walkSound.length;
+                
+                Debug.Log("🔊 Walking sound started");
+            }
+            // Hareket durduğunda sesi durdur
+            else if (Mathf.Abs(moveInput.x) <= 0.1f && isPlayingWalkSound)
+            {
+                audioSource.Stop();
+                isPlayingWalkSound = false;
+                Debug.Log("🔇 Walking sound stopped");
+            }
+        }
+        // Yerde değilken sesi durdur
+        else if (!isGrounded && isPlayingWalkSound)
+        {
+            audioSource.Stop();
+            isPlayingWalkSound = false;
+            Debug.Log("🔇 Walking sound stopped (not grounded)");
+        }
+    }
+    
+    /// <summary>
+    /// Yürüme sesi timer'ını güncelle
+    /// </summary>
+    private void UpdateWalkSoundTimer()
+    {
+        if (walkSoundTimer > 0f)
+        {
+            walkSoundTimer -= Time.deltaTime;
+            
+            // Timer bittiğinde flag'i sıfırla
+            if (walkSoundTimer <= 0f && isPlayingWalkSound)
+            {
+                isPlayingWalkSound = false;
+                Debug.Log("🔇 Walking sound flag reset (timer)");
             }
         }
     }

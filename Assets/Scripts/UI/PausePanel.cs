@@ -16,7 +16,7 @@ public class PausePanel : MonoBehaviour
     [SerializeField] private Button quitButton;
     
     [Header("Settings")]
-    [SerializeField] private KeyCode pauseKey = KeyCode.Escape;
+    [SerializeField] private KeyCode pauseKey = KeyCode.P;
     [SerializeField] private string mainMenuSceneName = "StartMenu";
     
     private bool isPaused = false;

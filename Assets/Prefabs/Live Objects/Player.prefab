@@ -667,7 +667,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63d3d45a29f14614eae20d95e5d11d13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 5
+  moveSpeed: 7
   acceleration: 50
   deceleration: 50
   airControl: 0.3

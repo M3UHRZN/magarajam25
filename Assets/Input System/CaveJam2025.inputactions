@@ -319,7 +319,7 @@
                 {
                     "name": "",
                     "id": "4813d133-9701-4b64-b5b6-b5ee86564f88",
-                    "path": "<Mouse>/rightButton",
+                    "path": "<Keyboard>/x",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -330,7 +330,7 @@
                 {
                     "name": "",
                     "id": "4347719d-e7a0-4bd2-8b82-a30ccf81fca8",
-                    "path": "<Keyboard>/f",
+                    "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

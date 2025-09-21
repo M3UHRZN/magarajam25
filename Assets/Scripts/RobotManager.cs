@@ -27,9 +27,8 @@ public class RobotManager : MonoBehaviour
     [Header("Robot Spawn Points")]
     [SerializeField] private Transform[] robotSpawnPoints = new Transform[6]; // 6 spesifik spawn point
     
-    [Header("Focus Mode")]
-    [SerializeField] private GameObject focusCursor;
-    [SerializeField] private LayerMask walkableLayer = 1;
+    [Header("Click to Move")]
+    [SerializeField] private LayerMask walkableLayer = -1; // Tüm layer'ları kabul et
     [SerializeField] private Camera playerCamera;
     
     [Header("Pathfinding")]
@@ -39,14 +38,11 @@ public class RobotManager : MonoBehaviour
     // Robot Management
     private List<Robot> collectedRobots = new List<Robot>();
     private List<Robot> deployedRobots = new List<Robot>();
-    private bool focusModeActive = false;
     private bool canSpawnRobots = false; // R tuşu ile toplandıktan sonra spawn edilebilir
     private int totalCollectedRobots = 0; // Toplam toplanan robot sayısı (slot hesabı için)
     
     // Input
     private PlayerInput playerInput;
-    private InputAction clickAction;
-    private InputAction robotFocusAction;
     private Mouse mouse;
     private Keyboard keyboard;
     
@@ -56,7 +52,6 @@ public class RobotManager : MonoBehaviour
     
     // Events
     public System.Action<int> OnRobotCountChanged;
-    public System.Action<bool> OnFocusModeChanged;
     
     #region Unity Lifecycle
     
@@ -75,9 +70,6 @@ public class RobotManager : MonoBehaviour
         if (playerCamera == null)
             playerCamera = Camera.main;
             
-        // Setup focus cursor
-        if (focusCursor != null)
-            focusCursor.SetActive(false);
             
         // Setup robot spawn point
         if (robotSpawnPoint == null)
@@ -95,9 +87,9 @@ public class RobotManager : MonoBehaviour
     
     private void Update()
     {
-        HandleFocusMode();
         UpdateRobots();
         HandleRobotCollection();
+        HandleClickToMove();
     }
     
     /// <summary>
@@ -146,20 +138,12 @@ public class RobotManager : MonoBehaviour
     
     private void OnEnable()
     {
-        if (playerInput != null)
-        {
-            clickAction = playerInput.actions["Attack"]; // Using Attack action for clicks
-            robotFocusAction = playerInput.actions["RobotFocus"]; // Tab key
-            
-            if (clickAction != null)
-                clickAction.performed += OnClickPerformed;
-        }
+        // Input handling is now done directly in Update() with mouse input
     }
     
     private void OnDisable()
     {
-        if (clickAction != null)
-            clickAction.performed -= OnClickPerformed;
+        // Input handling is now done directly in Update() with mouse input
     }
     
     #endregion
@@ -307,81 +291,110 @@ public class RobotManager : MonoBehaviour
     
     #region Focus Mode & Commands
     
-    /// <summary>
-    /// Get current focus mode state
-    /// </summary>
-    public bool GetFocusModeActive() => focusModeActive;
+    
     
     
     /// <summary>
-    /// Set focus mode state (called by PlayerController)
+    /// Sol tıkla robotları hareket ettir
     /// </summary>
-    public void SetFocusMode(bool active)
+    private void HandleClickToMove()
     {
-        if (focusModeActive == active) return;
-        
-        focusModeActive = active;
-        
-        // Update cursor visibility
-        if (focusCursor != null)
-            focusCursor.SetActive(active);
-        
-        OnFocusModeChanged?.Invoke(active);
-        
-    }
-    
-    private void HandleFocusMode()
-    {
-        if (!focusModeActive || mouse == null || playerCamera == null) return;
-        
-        // Update cursor position
-        Vector2 mousePosition = mouse.position.ReadValue();
-        Vector3 worldPosition = playerCamera.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, playerCamera.nearClipPlane));
-        worldPosition.z = 0;
-        
-        if (focusCursor != null)
+        if (mouse == null || playerCamera == null)
         {
-            focusCursor.transform.position = worldPosition;
-        }
-    }
-    
-    private void OnClickPerformed(InputAction.CallbackContext context)
-    {
-        // Check if Tab is held for robot command mode
-        bool isTabHeld = keyboard != null && keyboard.tabKey.isPressed;
-        
-        
-        // Only process robot commands if Tab is held OR focus mode is active
-        if (!isTabHeld && !focusModeActive)
-        {
+            Debug.Log("❌ Mouse or camera not found!");
             return;
         }
         
-        if (mouse == null || playerCamera == null) 
+        if (!canSpawnRobots)
         {
+            Debug.Log("❌ Can't move robots - canSpawnRobots is false!");
             return;
         }
         
-        // Get click position in world space
-        Vector2 mousePosition = mouse.position.ReadValue();
-        Vector3 worldPosition = playerCamera.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, playerCamera.nearClipPlane));
-        worldPosition.z = 0;
+        if (deployedRobots.Count == 0)
+        {
+            Debug.Log("❌ No deployed robots to move!");
+            return;
+        }
         
+        // Sol tık kontrolü
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            Debug.Log("🖱️ Left click detected!");
+            
+            // Mouse pozisyonunu world space'e çevir
+            Vector2 mousePosition = mouse.position.ReadValue();
+            Vector3 worldPosition = playerCamera.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, playerCamera.nearClipPlane));
+            worldPosition.z = 0;
+            
+            Debug.Log($"🎯 Click position: {worldPosition}");
+            
+            // Tıklanan pozisyonu kontrol et
+            if (IsValidMovePosition(worldPosition))
+            {
+                Debug.Log("✅ Valid position, sending robots!");
+                // Tüm deployed robotları o pozisyona gönder
+                SendRobotsToPosition(worldPosition);
+            }
+            else
+            {
+                Debug.Log("❌ Invalid position - not walkable or too far!");
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Pozisyonun geçerli olup olmadığını kontrol et
+    /// </summary>
+    private bool IsValidMovePosition(Vector3 position)
+    {
+        // Walkable layer kontrolü (eğer ayarlanmışsa)
+        if (walkableLayer != 0) // 0 = Nothing layer
+        {
+            Collider2D hit = Physics2D.OverlapPoint(position, walkableLayer);
+            if (hit == null)
+            {
+                Debug.Log($"❌ Position not walkable: {position} (Layer: {walkableLayer.value})");
+                return false;
+            }
+            Debug.Log($"✅ Position is walkable: {position}");
+        }
+        else
+        {
+            Debug.Log($"✅ No walkable layer check - accepting all positions");
+        }
         
-        // Check if position is in range
+        // Player'dan çok uzak değilse
         if (playerController != null)
         {
-            float distance = Vector3.Distance(playerController.transform.position, worldPosition);
-            
+            float distance = Vector3.Distance(playerController.transform.position, position);
             if (distance > commandRange)
             {
-                return;
+                Debug.Log($"❌ Position too far: {distance:F1}m (max: {commandRange}m)");
+                return false;
+            }
+            Debug.Log($"✅ Position in range: {distance:F1}m");
+        }
+        
+        return true;
+    }
+    
+    /// <summary>
+    /// Robotları belirli pozisyona gönder
+    /// </summary>
+    private void SendRobotsToPosition(Vector3 position)
+    {
+        foreach (Robot robot in deployedRobots)
+        {
+            if (robot != null && robot.gameObject.activeInHierarchy)
+            {
+                robot.MoveToPosition(position);
             }
         }
         
-        // Command available robots to move to position
-        CommandRobotsToPosition(worldPosition);
+        Debug.Log($"🤖 Sent {deployedRobots.Count} robots to position: {position}");
     }
+    
     
     /// <summary>
     /// Send robots forward (Q key command)
@@ -443,7 +456,7 @@ public class RobotManager : MonoBehaviour
             {
                 // Calculate individual target position for each robot
                 Vector3 individualTarget = CalculateRobotTargetPosition(targetPosition, i, deployedRobots.Count);
-                robot.MoveTo(individualTarget);
+                robot.MoveToPosition(individualTarget);
             }
         }
         
@@ -696,12 +709,11 @@ public class RobotManager : MonoBehaviour
     }
     
     /// <summary>
-    /// Respawn all collected robots at spawn point (Z key command)
-    /// If no collected robots, respawn deployed robots at spawn point
+    /// Spawn all collected robots at spawn point (Z key command)
+    /// After spawning, robots can be controlled with left click
     /// </summary>
     public void RespawnRobots()
     {
-        
         // Z tuşu kontrolü - sadece R tuşu ile toplandıktan sonra spawn edilebilir
         if (!canSpawnRobots)
         {
@@ -718,9 +730,9 @@ public class RobotManager : MonoBehaviour
         
         if (collectedRobots.Count == 0)
         {
+            Debug.Log("❌ No robots to spawn! Collect robots first with R key.");
             return;
         }
-        
         
         // Get spawn point position
         Vector3 spawnPos = robotSpawnPoint != null ? robotSpawnPoint.position : transform.position;
@@ -801,8 +813,8 @@ public class RobotManager : MonoBehaviour
         if (chipSystem != null)
             chipSystem.OnRobotCountChanged(GetTotalRobotCount());
             
-        // Spawn edildikten sonra tekrar spawn edilemez (R tuşu ile toplanmalı)
-        canSpawnRobots = false;
+        // Spawn edildikten sonra click to move aktif olur
+        // canSpawnRobots = false; // Bu satırı kaldırdık, click to move için true kalmalı
     }
     
     /// <summary>

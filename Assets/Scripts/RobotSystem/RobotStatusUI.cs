@@ -39,7 +39,7 @@ public class RobotStatusUI : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.OnRobotCountChanged += OnRobotCountChanged;
-            robotManager.OnFocusModeChanged += OnFocusModeChanged;
+            // Focus mode artık yok, event kaldırıldı
         }
         
         // UI referanslarını otomatik bul
@@ -62,7 +62,7 @@ public class RobotStatusUI : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.OnRobotCountChanged -= OnRobotCountChanged;
-            robotManager.OnFocusModeChanged -= OnFocusModeChanged;
+            // Focus mode artık yok, event kaldırıldı
         }
     }
     
@@ -81,10 +81,6 @@ public class RobotStatusUI : MonoBehaviour
         UpdateRobotStatus();
     }
     
-    private void OnFocusModeChanged(bool focusActive)
-    {
-        UpdateRobotStatus();
-    }
     
     #endregion
     
@@ -165,9 +161,8 @@ public class RobotStatusUI : MonoBehaviour
     {
         if (robotManager == null || robotStatusImage == null) return;
         
-        // Focus mode aktifse highlight göster
-        bool focusActive = robotManager.GetFocusModeActive();
-        robotStatusImage.color = focusActive ? highlightColor : normalColor;
+        // Focus mode artık yok, normal renk göster
+        robotStatusImage.color = normalColor;
     }
     
     #endregion

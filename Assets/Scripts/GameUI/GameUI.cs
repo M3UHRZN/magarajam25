@@ -47,7 +47,6 @@ public class GameUI : MonoBehaviour
     
     // State
     private int currentRobotCount = 0;
-    private bool focusModeActive = false;
     
     #region Unity Lifecycle
     
@@ -89,7 +88,7 @@ public class GameUI : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.OnRobotCountChanged += UpdateRobotDisplay;
-            robotManager.OnFocusModeChanged += UpdateFocusModeDisplay;
+            // Focus mode artık yok, event kaldırıldı
         }
         
         if (chipSystem != null)
@@ -110,7 +109,7 @@ public class GameUI : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.OnRobotCountChanged -= UpdateRobotDisplay;
-            robotManager.OnFocusModeChanged -= UpdateFocusModeDisplay;
+            // Focus mode artık yok, event kaldırıldı
         }
         
         if (chipSystem != null)
@@ -261,10 +260,9 @@ public class GameUI : MonoBehaviour
     
     private void UpdateFocusModeDisplay(bool isActive)
     {
-        focusModeActive = isActive;
-        
+        // Focus mode artık yok, bu metod kaldırıldı
         if (focusModeIndicator != null)
-            focusModeIndicator.SetActive(isActive);
+            focusModeIndicator.SetActive(false);
         
         if (focusModeText != null)
         {

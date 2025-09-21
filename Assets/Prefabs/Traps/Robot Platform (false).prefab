@@ -185,9 +185,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5446806698139178338}
+  - component: {fileID: 8098358298464554952}
   - component: {fileID: 2574149240016485886}
   - component: {fileID: 1612976076551147609}
-  - component: {fileID: 8098358298464554952}
   m_Layer: 0
   m_Name: Robot Platform (false)
   m_TagString: Untagged
@@ -211,6 +211,28 @@ Transform:
   - {fileID: 2003055995563060014}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8098358298464554952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3850185672295031033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 706b9febf0fa13e4fafea5dd050f3956, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  requiredRobotCount: 2
+  targetPlatform: {fileID: 0}
+  platformSprite: {fileID: 1612976076551147609}
+  noRobotSprite: {fileID: 3908137283507984430, guid: 363be2dc2963566439734d03ed316371, type: 3}
+  enoughRobotSprite: {fileID: -5460079355545178537, guid: e18cd04ee284a8b40aff30356ad9864c, type: 3}
+  robotCountText: {fileID: 3004240436753953537}
+  detectionRange: 1.5
+  robotLayerMask:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!61 &2574149240016485886
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -312,25 +334,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &8098358298464554952
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3850185672295031033}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 706b9febf0fa13e4fafea5dd050f3956, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  requiredRobotCount: 2
-  targetPlatform: {fileID: 0}
-  platformSprite: {fileID: 1612976076551147609}
-  noRobotSprite: {fileID: 3908137283507984430, guid: 363be2dc2963566439734d03ed316371, type: 3}
-  enoughRobotSprite: {fileID: -5460079355545178537, guid: e18cd04ee284a8b40aff30356ad9864c, type: 3}
-  robotCountText: {fileID: 3004240436753953537}
-  detectionRange: 1.5
-  robotLayerMask:
-    serializedVersion: 2
-    m_Bits: 128

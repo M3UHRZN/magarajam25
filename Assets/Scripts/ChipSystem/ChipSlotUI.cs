@@ -19,6 +19,15 @@ public class ChipSlotUI : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPo
     [SerializeField] private TextMeshProUGUI chipNameText;
     [SerializeField] private GameObject emptySlotIndicator;
     
+    [Header("Slot Sprites")]
+    [SerializeField] private Sprite chipSlotLockedSprite;        // Chipsiz (Kilitli)
+    [SerializeField] private Sprite chipSlotUnlockedSprite;      // Chipsiz (Kilidi Açık)
+    [SerializeField] private Sprite chipSlotDoubleJumpSprite;    // Double Jump Chipli
+    [SerializeField] private Sprite chipSlotGunEnhancementSprite; // Gun Enhancement Chipli
+    [SerializeField] private Sprite chipSlotRobotJumpBoostSprite; // Robot Jump Boost Chipli
+    [SerializeField] private Sprite chipSlotRobotSpeedBoostSprite; // Robot Speed Boost Chipli
+    [SerializeField] private Sprite chipSlotAccessiblePlatformSprite; // Accessible Platform Chipli
+    
     [Header("Visual Feedback")]
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color highlightColor = Color.yellow;
@@ -194,109 +203,17 @@ public class ChipSlotUI : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPo
     
     private void ApplyChipToSystem(ChipData chipData, bool apply)
     {
-        ChipSystem chipSystem = FindFirstObjectByType<ChipSystem>();
-        if (chipSystem == null) return;
+        Debug.Log($"🔧 ApplyChipToSystem called for chip: {chipData.chipName}, Type: {chipData.chipType}, Apply: {apply}");
         
-        // ChipSystem'e chip'i uygula/kaldır
-        switch (chipData.chipType)
+        ChipSystem chipSystem = FindFirstObjectByType<ChipSystem>();
+        if (chipSystem == null) 
         {
-            case ChipType.DoubleJump:
-                ApplyDoubleJumpEffect(chipData, apply);
-                break;
-            case ChipType.GunEnhancement:
-                ApplyGunEnhancementEffect(chipData, apply);
-                break;
-            case ChipType.RobotJumpBoost:
-                ApplyRobotJumpBoostEffect(chipData, apply);
-                break;
-            case ChipType.RobotSpeedBoost:
-                ApplyRobotSpeedBoostEffect(chipData, apply);
-                break;
-        }
-    }
-    
-    private void ApplyDoubleJumpEffect(ChipData chipData, bool apply)
-    {
-        PlayerController playerController = FindFirstObjectByType<PlayerController>();
-        if (playerController == null) 
-        {
-            Debug.LogError("❌ PlayerController not found!");
+            Debug.LogError("❌ ChipSystem not found!");
             return;
         }
         
-        if (apply)
-        {
-            playerController.SetDoubleJumpAvailable(chipData.allowDoubleJump);
-            Debug.Log($"🔧 Double Jump chip APPLIED! Force: {chipData.doubleJumpForce}, Available: {chipData.allowDoubleJump}");
-        }
-        else
-        {
-            playerController.SetDoubleJumpAvailable(false);
-            Debug.Log($"🔧 Double Jump chip REMOVED!");
-        }
-    }
-    
-    private void ApplyGunEnhancementEffect(ChipData chipData, bool apply)
-    {
-        GunController gunController = FindFirstObjectByType<GunController>();
-        if (gunController == null) return;
-        
-        if (apply)
-        {
-            // Orijinal değerleri al
-            var originalValues = gunController.GetOriginalValues();
-            
-            // Multiplier'ları uygula (orijinal değerler üzerinden)
-            gunController.SetPushForce(originalValues.pushForce * chipData.forceMultiplier);
-            gunController.SetPullForce(originalValues.pullForce * chipData.forceMultiplier);
-            gunController.SetGunRange(originalValues.gunRange * chipData.rangeMultiplier);
-            gunController.SetEffectRadius(originalValues.effectRadius * chipData.rangeMultiplier);
-            
-            Debug.Log($"🔧 Gun Enhancement chip applied! Force: {chipData.forceMultiplier}x, Range: {chipData.rangeMultiplier}x");
-        }
-        else
-        {
-            // Orijinal değerlere geri döndür
-            gunController.ResetToOriginalValues();
-            
-            Debug.Log($"🔧 Gun Enhancement chip removed!");
-        }
-    }
-    
-    private void ApplyRobotJumpBoostEffect(ChipData chipData, bool apply)
-    {
-        // Robot jump boost collider'larını aktif/pasif yap
-        var robotJumpColliders = FindObjectsByType<RobotJumpBoostCollider>(FindObjectsSortMode.None);
-        
-        foreach (var collider in robotJumpColliders)
-        {
-            collider.SetEnabled(apply);
-            if (apply)
-            {
-                collider.SetMultiplier(chipData.jumpForceMultiplier);
-                collider.SetRadius(chipData.jumpColliderRadius);
-            }
-        }
-        
-        Debug.Log($"🔧 Robot Jump Boost chip {(apply ? "applied" : "removed")}! Multiplier: {chipData.jumpForceMultiplier}x");
-    }
-    
-    private void ApplyRobotSpeedBoostEffect(ChipData chipData, bool apply)
-    {
-        // Robot speed boost collider'larını aktif/pasif yap
-        var robotSpeedColliders = FindObjectsByType<RobotSpeedBoostCollider>(FindObjectsSortMode.None);
-        
-        foreach (var collider in robotSpeedColliders)
-        {
-            collider.SetEnabled(apply);
-            if (apply)
-            {
-                collider.SetMultiplier(chipData.speedMultiplier);
-                collider.SetRadius(chipData.speedColliderRadius);
-            }
-        }
-        
-        Debug.Log($"🔧 Robot Speed Boost chip {(apply ? "applied" : "removed")}! Multiplier: {chipData.speedMultiplier}x");
+        // ChipSystem'e chip'i uygula/kaldır
+        chipSystem.ApplyChipEffects(chipData, apply);
     }
     
     #endregion
@@ -305,62 +222,37 @@ public class ChipSlotUI : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPo
     
     private void UpdateSlotVisuals()
     {
-        // Slot rengini güncelle
+        // Slot sprite'ını güncelle
         if (slotImage != null)
         {
             if (!IsSlotUnlocked())
             {
-                if (isHighlighted)
-                {
-                    // Kilitli slot + highlight - kırmızı (chip bırakılamaz!)
-                    slotImage.color = Color.red;
-                }
-                else
-                {
-                    // Kilitli slot - koyu gri
-                    slotImage.color = new Color(0.3f, 0.3f, 0.3f, 1f);
-                }
+                // Chipsiz (Kilitli) - kilitli slot sprite'ı
+                slotImage.sprite = chipSlotLockedSprite;
+                slotImage.color = isHighlighted ? new Color(1f, 0.8f, 0.8f, 1f) : Color.white; // Hafif kırmızımsı highlight
             }
             else if (currentChip != null)
             {
-                if (isHighlighted)
-                {
-                    // Dolu slot + highlight - turuncu (swap olabilir)
-                    slotImage.color = new Color(1f, 0.5f, 0f, 1f);
-                }
-                else
-                {
-                    // Dolu slot - yeşil
-                    slotImage.color = Color.green;
-                }
-            }
-            else if (isHighlighted)
-            {
-                // Boş açık slot + highlight - sarı (chip bırakılabilir)
-                slotImage.color = Color.yellow;
+                // Spesifik Chipli - chip türüne göre sprite
+                Sprite chipSlotSprite = GetChipSlotSprite(currentChip.chipType);
+                slotImage.sprite = chipSlotSprite;
+                slotImage.color = isHighlighted ? new Color(1f, 1f, 0.8f, 1f) : Color.white; // Hafif sarımsı highlight
             }
             else
             {
-                // Boş açık slot - beyaz
-                slotImage.color = Color.white;
+                // Chipsiz (Kilidi Açık) - açık slot sprite'ı
+                slotImage.sprite = chipSlotUnlockedSprite;
+                slotImage.color = isHighlighted ? new Color(1f, 1f, 0.8f, 1f) : Color.white; // Hafif sarımsı highlight
             }
         }
         
-        // Chip icon'unu güncelle
+        // Chip icon'unu gizle (artık sprite'da gösteriliyor)
         if (chipIconImage != null)
         {
-            if (currentChip != null)
-            {
-                chipIconImage.sprite = currentChip.GetChipIcon();
-                chipIconImage.gameObject.SetActive(true);
-            }
-            else
-            {
-                chipIconImage.gameObject.SetActive(false);
-            }
+            chipIconImage.gameObject.SetActive(false);
         }
         
-        // Chip adını güncelle
+        // Chip adını güncelle (opsiyonel - istersen gizleyebiliriz)
         if (chipNameText != null)
         {
             if (currentChip != null)
@@ -374,10 +266,32 @@ public class ChipSlotUI : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPo
             }
         }
         
-        // Boş slot göstergesini güncelle
+        // Boş slot göstergesini gizle (artık sprite'da gösteriliyor)
         if (emptySlotIndicator != null)
         {
-            emptySlotIndicator.SetActive(currentChip == null);
+            emptySlotIndicator.SetActive(false);
+        }
+    }
+    
+    /// <summary>
+    /// Chip türüne göre uygun slot sprite'ını döndürür
+    /// </summary>
+    private Sprite GetChipSlotSprite(ChipType chipType)
+    {
+        switch (chipType)
+        {
+            case ChipType.DoubleJump:
+                return chipSlotDoubleJumpSprite;
+            case ChipType.GunEnhancement:
+                return chipSlotGunEnhancementSprite;
+            case ChipType.RobotJumpBoost:
+                return chipSlotRobotJumpBoostSprite;
+            case ChipType.RobotSpeedBoost:
+                return chipSlotRobotSpeedBoostSprite;
+            case ChipType.AccessiblePlatform:
+                return chipSlotAccessiblePlatformSprite;
+            default:
+                return chipSlotUnlockedSprite; // Fallback olarak açık slot sprite'ı
         }
     }
     
@@ -424,12 +338,15 @@ public class ChipSlotUI : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPo
         RobotManager robotManager = FindFirstObjectByType<RobotManager>();
         if (robotManager == null) return false;
         
-        int currentRobotCount = robotManager.GetCollectedRobotCount();
+        // Toplam toplanan robot sayısını kullan (spawn/deploy durumundan bağımsız)
+        int totalRobotCount = robotManager.GetTotalCollectedRobotCount();
         
         // Slot index'e göre gerekli robot sayısını hesapla
         int requiredRobots = GetRequiredRobotCountForSlot(slotIndex);
         
-        return currentRobotCount >= requiredRobots;
+        Debug.Log($"🔧 Slot {slotIndex}: Total robots: {totalRobotCount}, Required: {requiredRobots}, Unlocked: {totalRobotCount >= requiredRobots}");
+        
+        return totalRobotCount >= requiredRobots;
     }
     
     /// <summary>

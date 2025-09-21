@@ -9,6 +9,7 @@ public enum ChipType
     GunEnhancement,
     RobotJumpBoost,
     RobotSpeedBoost,
+    AccessiblePlatform,
     // Daha fazla chip türü eklenebilir
 }
 
@@ -28,6 +29,7 @@ public class ChipData : ScriptableObject
     public Sprite gunEnhancementIcon;
     public Sprite robotJumpBoostIcon;
     public Sprite robotSpeedBoostIcon;
+    public Sprite accessiblePlatformIcon;
     
     [Header("Functionality")]
     public ChipType chipType;
@@ -57,6 +59,12 @@ public class ChipData : ScriptableObject
     public float speedMultiplier = 2f;
     public float speedColliderRadius = 1.5f;
     
+    // Accessible Platform Properties
+    [Header("Accessible Platform Properties")]
+    public float platformOpenTime = 5f;
+    public float platformCloseDelay = 2f;
+    public int requiredRobotCount = 2;
+    
     /// <summary>
     /// Chip'in özelliklerini string olarak döndürür
     /// </summary>
@@ -75,6 +83,9 @@ public class ChipData : ScriptableObject
             
             case ChipType.RobotSpeedBoost:
                 return $"Speed Multiplier: {speedMultiplier}x\nCollider Radius: {speedColliderRadius}";
+            
+            case ChipType.AccessiblePlatform:
+                return $"Open Time: {platformOpenTime}s\nClose Delay: {platformCloseDelay}s\nRequired Robots: {requiredRobotCount}";
             
             default:
                 return "No properties available";
@@ -113,6 +124,8 @@ public class ChipData : ScriptableObject
                 return robotJumpBoostIcon != null ? robotJumpBoostIcon : icon;
             case ChipType.RobotSpeedBoost:
                 return robotSpeedBoostIcon != null ? robotSpeedBoostIcon : icon;
+            case ChipType.AccessiblePlatform:
+                return accessiblePlatformIcon != null ? accessiblePlatformIcon : icon;
             default:
                 return icon;
         }

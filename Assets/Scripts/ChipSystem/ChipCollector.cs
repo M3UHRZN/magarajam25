@@ -94,7 +94,7 @@ public class ChipCollector : MonoBehaviour
                 audioSource.PlayOneShot(collectionSound);
             }
             
-            // Chip'i yok et
+            // Pickup'ı destroy et
             Destroy(chipPickup.gameObject);
             
             Debug.Log($"🔧 Chip collected: {chipData.chipName}");

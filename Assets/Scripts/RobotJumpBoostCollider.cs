@@ -10,7 +10,7 @@ public class RobotJumpBoostCollider : MonoBehaviour
     [Header("Jump Boost Settings")]
     [SerializeField] private float jumpForceMultiplier = 2f;
     [SerializeField] private float colliderRadius = 1.5f;
-    [SerializeField] private LayerMask playerLayer = 1;
+    [SerializeField] private LayerMask playerLayer = -1; // Tüm layer'ları kabul et (test için)
     
     // Components
     private CircleCollider2D boostCollider;
@@ -56,29 +56,55 @@ public class RobotJumpBoostCollider : MonoBehaviour
     
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!isEnabled || playerController == null) return;
+        if (!isEnabled) return;
         
-        // Check if player entered
-        if (((1 << other.gameObject.layer) & playerLayer) != 0 || other.GetComponent<PlayerController>() != null)
+        Debug.Log($"🔍 RobotJumpBoost: OnTriggerEnter2D - Object: {other.name}, Layer: {other.gameObject.layer}, Tag: {other.tag}");
+        
+        // Check if it's player and get PlayerController
+        PlayerController enteredPlayerController = other.GetComponent<PlayerController>();
+        bool isPlayerLayer = ((1 << other.gameObject.layer) & playerLayer) != 0;
+        
+        if (enteredPlayerController != null || isPlayerLayer)
         {
-            playerInside = true;
-            ApplyJumpBoost(true);
-            
-            Debug.Log($"🚀 Player entered Robot Jump Boost area! Jump force: {originalJumpForce} → {originalJumpForce * jumpForceMultiplier}");
+            if (enteredPlayerController != null)
+            {
+                playerController = enteredPlayerController;
+                playerInside = true;
+                ApplyJumpBoost(true);
+                
+                Debug.Log($"🚀 Player entered Robot Jump Boost area! Jump force boosted by {jumpForceMultiplier}x");
+            }
+            else
+            {
+                Debug.Log($"⚠️ Player layer detected but no PlayerController found on {other.name}");
+            }
+        }
+        else
+        {
+            Debug.Log($"❌ Not player object. Layer check: {isPlayerLayer}, PlayerController: {enteredPlayerController != null}");
         }
     }
     
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (!isEnabled || playerController == null) return;
+        if (!isEnabled) return;
         
-        // Check if player exited
-        if (((1 << other.gameObject.layer) & playerLayer) != 0 || other.GetComponent<PlayerController>() != null)
+        Debug.Log($"🔍 RobotJumpBoost: OnTriggerExit2D - Object: {other.name}");
+        
+        // Check if it's the same player that entered
+        PlayerController exitedPlayerController = other.GetComponent<PlayerController>();
+        bool isPlayerLayer = ((1 << other.gameObject.layer) & playerLayer) != 0;
+        
+        if (exitedPlayerController != null || isPlayerLayer)
         {
-            playerInside = false;
-            ApplyJumpBoost(false);
-            
-            Debug.Log($"🚀 Player exited Robot Jump Boost area! Jump force restored to: {originalJumpForce}");
+            if (exitedPlayerController != null && exitedPlayerController == playerController)
+            {
+                playerInside = false;
+                ApplyJumpBoost(false);
+                playerController = null;
+                
+                Debug.Log($"🚀 Player exited Robot Jump Boost area! Jump force restored");
+            }
         }
     }
     

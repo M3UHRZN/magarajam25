@@ -20,7 +20,7 @@ TagManager:
   - Interactables
   - Obstacles
   - Chip
-  - 
+  - Wall
   - 
   - 
   - 
@@ -52,6 +52,18 @@ TagManager:
     locked: 0
   - name: FrontGround
     uniqueID: 1114724055
+    locked: 0
+  - name: Traps
+    uniqueID: 3523604951
+    locked: 0
+  - name: New Layer 5
+    uniqueID: 452249515
+    locked: 0
+  - name: Mini Robot
+    uniqueID: 541433495
+    locked: 0
+  - name: Player
+    uniqueID: 1635762501
     locked: 0
   m_RenderingLayers:
   - Default

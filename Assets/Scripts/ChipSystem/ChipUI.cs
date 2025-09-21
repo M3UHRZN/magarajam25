@@ -13,6 +13,13 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
     [SerializeField] private TextMeshProUGUI chipNameText;
     [SerializeField] private Image backgroundImage;
     
+    [Header("Chip Sprites")]
+    [SerializeField] private Sprite doubleJumpChipSprite;
+    [SerializeField] private Sprite gunEnhancementChipSprite;
+    [SerializeField] private Sprite robotJumpBoostChipSprite;
+    [SerializeField] private Sprite robotSpeedBoostChipSprite;
+    [SerializeField] private Sprite accessiblePlatformChipSprite;
+    
     [Header("Drag Settings")]
     [SerializeField] private float dragScale = 1.2f;
     [SerializeField] private Canvas dragCanvas;
@@ -242,39 +249,44 @@ public class ChipUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHa
     {
         if (chipData == null) return;
         
-        // Chip icon'unu güncelle
+        // Chip sprite'ını güncelle (artık sadece sprite var, logo yok)
         if (chipIconImage != null)
         {
-            chipIconImage.sprite = chipData.GetChipIcon();
+            chipIconImage.sprite = GetChipSprite(chipData.chipType);
         }
         
-        // Chip adını güncelle
+        // Chip adını gizle (artık sprite'da gösteriliyor)
         if (chipNameText != null)
         {
-            chipNameText.text = chipData.chipName;
+            chipNameText.gameObject.SetActive(false);
         }
         
-        // Background rengini chip türüne göre ayarla
+        // Background'u şeffaf yap (artık sprite'da gösteriliyor)
         if (backgroundImage != null)
         {
-            backgroundImage.color = GetChipTypeColor(chipData.chipType);
+            backgroundImage.color = new Color(1f, 1f, 1f, 0f); // Şeffaf
         }
     }
     
-    private Color GetChipTypeColor(ChipType chipType)
+    /// <summary>
+    /// Chip türüne göre uygun chip sprite'ını döndürür
+    /// </summary>
+    private Sprite GetChipSprite(ChipType chipType)
     {
         switch (chipType)
         {
             case ChipType.DoubleJump:
-                return Color.blue;
+                return doubleJumpChipSprite;
             case ChipType.GunEnhancement:
-                return Color.red;
+                return gunEnhancementChipSprite;
             case ChipType.RobotJumpBoost:
-                return Color.green;
+                return robotJumpBoostChipSprite;
             case ChipType.RobotSpeedBoost:
-                return Color.yellow;
+                return robotSpeedBoostChipSprite;
+            case ChipType.AccessiblePlatform:
+                return accessiblePlatformChipSprite;
             default:
-                return Color.white;
+                return doubleJumpChipSprite; // Fallback
         }
     }
     

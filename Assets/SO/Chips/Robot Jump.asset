@@ -19,6 +19,7 @@ MonoBehaviour:
   gunEnhancementIcon: {fileID: 0}
   robotJumpBoostIcon: {fileID: 6937817954938267909, guid: e6fa629aafb87544bace41f7d96a77e3, type: 3}
   robotSpeedBoostIcon: {fileID: 0}
+  robotWallClimbingIcon: {fileID: 0}
   chipType: 2
   requiredRobots: 1
   isUnlocked: 1
@@ -28,6 +29,11 @@ MonoBehaviour:
   forceMultiplier: 2
   rangeMultiplier: 2
   jumpForceMultiplier: 2
-  jumpColliderRadius: 1.5
+  jumpColliderRadius: 5
   speedMultiplier: 1.5
   speedColliderRadius: 1.5
+  climbSpeed: 2
+  wallDetectionRange: 0.6
+  wallLayerMask:
+    serializedVersion: 2
+    m_Bits: 1

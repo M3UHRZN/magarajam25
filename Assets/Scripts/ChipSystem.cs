@@ -218,21 +218,34 @@ public class ChipSystem : MonoBehaviour
     
     #region Chip Effects
     
-    private void ApplyChipEffects(ChipData chip, bool apply)
+    public void ApplyChipEffects(ChipData chip, bool apply)
     {
+        Debug.Log($"🔧 ApplyChipEffects called for chip: {chip.chipName}, Type: {chip.chipType}, Apply: {apply}");
+        
         switch (chip.chipType)
         {
             case ChipType.DoubleJump:
+                Debug.Log($"🔧 Applying DoubleJump effect");
                 ApplyDoubleJumpEffect(chip, apply);
                 break;
             case ChipType.GunEnhancement:
+                Debug.Log($"🔧 Applying GunEnhancement effect");
                 ApplyGunEnhancementEffect(chip, apply);
                 break;
             case ChipType.RobotJumpBoost:
+                Debug.Log($"🔧 Applying RobotJumpBoost effect");
                 ApplyRobotJumpBoostEffect(chip, apply);
                 break;
             case ChipType.RobotSpeedBoost:
+                Debug.Log($"🔧 Applying RobotSpeedBoost effect");
                 ApplyRobotSpeedBoostEffect(chip, apply);
+                break;
+            case ChipType.AccessiblePlatform:
+                Debug.Log($"🔧 Applying AccessiblePlatform effect");
+                ApplyAccessiblePlatformEffect(chip, apply);
+                break;
+            default:
+                Debug.LogWarning($"⚠️ Unknown chip type: {chip.chipType}");
                 break;
         }
     }
@@ -288,38 +301,59 @@ public class ChipSystem : MonoBehaviour
     
     private void ApplyRobotJumpBoostEffect(ChipData chip, bool apply)
     {
-        // Robot jump boost collider'larını aktif/pasif yap
-        var robotJumpColliders = FindObjectsByType<RobotJumpBoostCollider>(FindObjectsSortMode.None);
+        // Tüm robotları bul ve kendi collider'larını kontrol et
+        var robots = FindObjectsByType<Robot>(FindObjectsSortMode.None);
         
-        foreach (var collider in robotJumpColliders)
+        foreach (var robot in robots)
         {
-            collider.SetEnabled(apply);
+            robot.SetJumpBoostEnabled(apply);
             if (apply)
             {
-                collider.SetMultiplier(chip.jumpForceMultiplier);
-                collider.SetRadius(chip.jumpColliderRadius);
+                robot.SetJumpBoostSettings(chip.jumpForceMultiplier, chip.jumpColliderRadius);
             }
         }
         
-        Debug.Log($"🔧 Robot Jump Boost chip {(apply ? "applied" : "removed")}! Multiplier: {chip.jumpForceMultiplier}x");
+        Debug.Log($"🔧 Robot Jump Boost chip {(apply ? "applied" : "removed")} on {robots.Length} robots! Multiplier: {chip.jumpForceMultiplier}x");
     }
     
     private void ApplyRobotSpeedBoostEffect(ChipData chip, bool apply)
     {
-        // Robot speed boost collider'larını aktif/pasif yap
-        var robotSpeedColliders = FindObjectsByType<RobotSpeedBoostCollider>(FindObjectsSortMode.None);
+        // Tüm robotları bul ve kendi collider'larını kontrol et
+        var robots = FindObjectsByType<Robot>(FindObjectsSortMode.None);
         
-        foreach (var collider in robotSpeedColliders)
+        foreach (var robot in robots)
         {
-            collider.SetEnabled(apply);
+            robot.SetSpeedBoostEnabled(apply);
             if (apply)
             {
-                collider.SetMultiplier(chip.speedMultiplier);
-                collider.SetRadius(chip.speedColliderRadius);
+                robot.SetSpeedBoostSettings(chip.speedMultiplier, chip.speedColliderRadius);
             }
         }
         
-        Debug.Log($"🔧 Robot Speed Boost chip {(apply ? "applied" : "removed")}! Multiplier: {chip.speedMultiplier}x");
+        Debug.Log($"🔧 Robot Speed Boost chip {(apply ? "applied" : "removed")} on {robots.Length} robots! Multiplier: {chip.speedMultiplier}x");
+    }
+    
+    private void ApplyAccessiblePlatformEffect(ChipData chip, bool apply)
+    {
+        Debug.Log($"🔧 ApplyAccessiblePlatformEffect called: apply={apply}");
+        
+        // Tüm AccessiblePlatform objelerini bul ve aktif/pasif yap
+        var platforms = FindObjectsByType<AccessiblePlatform>(FindObjectsSortMode.None);
+        
+        Debug.Log($"🔧 Found {platforms.Length} AccessiblePlatform objects in scene");
+        
+        foreach (var platform in platforms)
+        {
+            Debug.Log($"🔧 Processing platform: {platform.name}");
+            platform.SetEnabled(apply);
+            if (apply)
+            {
+                platform.SetSettings(chip.platformOpenTime, chip.platformCloseDelay, chip.requiredRobotCount);
+                Debug.Log($"🔧 Settings applied to {platform.name}");
+            }
+        }
+        
+        Debug.Log($"🔧 Accessible Platform chip {(apply ? "applied" : "removed")} on {platforms.Length} platforms! Open Time: {chip.platformOpenTime}s, Required Robots: {chip.requiredRobotCount}");
     }
     
     #endregion
@@ -376,6 +410,10 @@ public class ChipSystem : MonoBehaviour
         // Robot Speed Boost Chip
         availableChips.Add(CreateChip("Robot Speed Boost", ChipType.RobotSpeedBoost, 4, 
             "Doubles movement speed when near robots."));
+        
+        // Accessible Platform Chip
+        availableChips.Add(CreateChip("Robot Accesible", ChipType.AccessiblePlatform, 2, 
+            "Opens platforms when robots are nearby. Requires 2 robots to activate."));
     }
     
     private ChipData CreateChip(string name, ChipType type, int requiredRobots, string description)
@@ -400,6 +438,9 @@ public class ChipSystem : MonoBehaviour
                 break;
             case ChipType.RobotSpeedBoost:
                 chip.icon = chip.robotSpeedBoostIcon;
+                break;
+            case ChipType.AccessiblePlatform:
+                chip.icon = chip.accessiblePlatformIcon;
                 break;
         }
         

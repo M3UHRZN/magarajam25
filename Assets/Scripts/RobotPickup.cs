@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 /// <summary>
 /// Robot collectible that players can pick up to add to their robot collection.
@@ -211,6 +212,7 @@ public class RobotPickup : MonoBehaviour
         if (!isCollected)
             CollectRobot();
     }
+    
     
     #endregion
     

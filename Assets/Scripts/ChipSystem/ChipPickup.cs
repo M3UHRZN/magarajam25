@@ -7,6 +7,8 @@ public class ChipPickup : MonoBehaviour
 {
     [Header("Chip Data")]
     [SerializeField] private ChipData chipData;
+    [SerializeField] private bool isRobotPickup = false;
+    [SerializeField] private int robotId = -1;
     
     [Header("Visual")]
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -125,6 +127,36 @@ public class ChipPickup : MonoBehaviour
     /// Chip adı
     /// </summary>
     public string ChipName => chipData?.chipName ?? "Unknown";
+    
+    /// <summary>
+    /// Bu pickup robot pickup'ı mı?
+    /// </summary>
+    public bool IsRobotPickup() => isRobotPickup;
+    
+    /// <summary>
+    /// Robot ID'sini al
+    /// </summary>
+    public int GetRobotId() => robotId;
+    
+    /// <summary>
+    /// Robot pickup'ını ayarla
+    /// </summary>
+    public void SetRobotPickup(int id)
+    {
+        isRobotPickup = true;
+        robotId = id;
+        Debug.Log($"🤖 ChipPickup {name}: Set as robot pickup for Robot {id}");
+    }
+    
+    /// <summary>
+    /// Robot pickup'ını temizle
+    /// </summary>
+    public void ClearRobotPickup()
+    {
+        isRobotPickup = false;
+        robotId = -1;
+        Debug.Log($"🤖 ChipPickup {name}: Cleared robot pickup status");
+    }
     
     #endregion
 }

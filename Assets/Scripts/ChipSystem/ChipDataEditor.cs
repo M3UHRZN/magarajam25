@@ -10,28 +10,24 @@ public class ChipDataEditor : Editor
     private SerializedProperty chipTypeProp;
     private SerializedProperty doubleJumpForceProp;
     private SerializedProperty allowDoubleJumpProp;
+    private SerializedProperty forceMultiplierProp;
+    private SerializedProperty rangeMultiplierProp;
+    private SerializedProperty jumpForceMultiplierProp;
+    private SerializedProperty jumpColliderRadiusProp;
     private SerializedProperty speedMultiplierProp;
-    private SerializedProperty durationProp;
-    private SerializedProperty healthIncreaseProp;
-    private SerializedProperty healthRegenRateProp;
-    private SerializedProperty additionalRobotCountProp;
-    private SerializedProperty maxRobotCountProp;
-    private SerializedProperty platformActivationRangeProp;
-    private SerializedProperty canActivateFromDistanceProp;
+    private SerializedProperty speedColliderRadiusProp;
     
     private void OnEnable()
     {
         chipTypeProp = serializedObject.FindProperty("chipType");
         doubleJumpForceProp = serializedObject.FindProperty("doubleJumpForce");
         allowDoubleJumpProp = serializedObject.FindProperty("allowDoubleJump");
+        forceMultiplierProp = serializedObject.FindProperty("forceMultiplier");
+        rangeMultiplierProp = serializedObject.FindProperty("rangeMultiplier");
+        jumpForceMultiplierProp = serializedObject.FindProperty("jumpForceMultiplier");
+        jumpColliderRadiusProp = serializedObject.FindProperty("jumpColliderRadius");
         speedMultiplierProp = serializedObject.FindProperty("speedMultiplier");
-        durationProp = serializedObject.FindProperty("duration");
-        healthIncreaseProp = serializedObject.FindProperty("healthIncrease");
-        healthRegenRateProp = serializedObject.FindProperty("healthRegenRate");
-        additionalRobotCountProp = serializedObject.FindProperty("additionalRobotCount");
-        maxRobotCountProp = serializedObject.FindProperty("maxRobotCount");
-        platformActivationRangeProp = serializedObject.FindProperty("platformActivationRange");
-        canActivateFromDistanceProp = serializedObject.FindProperty("canActivateFromDistance");
+        speedColliderRadiusProp = serializedObject.FindProperty("speedColliderRadius");
     }
     
     public override void OnInspectorGUI()
@@ -59,24 +55,19 @@ public class ChipDataEditor : Editor
                 EditorGUILayout.PropertyField(allowDoubleJumpProp, new GUIContent("Allow Double Jump"));
                 break;
                 
-            case ChipType.SpeedBoost:
+            case ChipType.GunEnhancement:
+                EditorGUILayout.PropertyField(forceMultiplierProp, new GUIContent("Force Multiplier"));
+                EditorGUILayout.PropertyField(rangeMultiplierProp, new GUIContent("Range Multiplier"));
+                break;
+                
+            case ChipType.RobotJumpBoost:
+                EditorGUILayout.PropertyField(jumpForceMultiplierProp, new GUIContent("Jump Force Multiplier"));
+                EditorGUILayout.PropertyField(jumpColliderRadiusProp, new GUIContent("Jump Collider Radius"));
+                break;
+                
+            case ChipType.RobotSpeedBoost:
                 EditorGUILayout.PropertyField(speedMultiplierProp, new GUIContent("Speed Multiplier"));
-                EditorGUILayout.PropertyField(durationProp, new GUIContent("Duration"));
-                break;
-                
-            case ChipType.HealthBoost:
-                EditorGUILayout.PropertyField(healthIncreaseProp, new GUIContent("Health Increase"));
-                EditorGUILayout.PropertyField(healthRegenRateProp, new GUIContent("Health Regen Rate"));
-                break;
-                
-            case ChipType.RobotCount:
-                EditorGUILayout.PropertyField(additionalRobotCountProp, new GUIContent("Additional Robot Count"));
-                EditorGUILayout.PropertyField(maxRobotCountProp, new GUIContent("Max Robot Count"));
-                break;
-                
-            case ChipType.PlatformActivation:
-                EditorGUILayout.PropertyField(platformActivationRangeProp, new GUIContent("Platform Activation Range"));
-                EditorGUILayout.PropertyField(canActivateFromDistanceProp, new GUIContent("Can Activate From Distance"));
+                EditorGUILayout.PropertyField(speedColliderRadiusProp, new GUIContent("Speed Collider Radius"));
                 break;
         }
         

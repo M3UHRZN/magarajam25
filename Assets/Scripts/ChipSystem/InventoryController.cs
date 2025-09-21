@@ -15,11 +15,15 @@ public class InventoryController : MonoBehaviour
     [SerializeField] private KeyCode inventoryKey = KeyCode.I;
     
     private bool isInventoryOpen = false;
+    private RobotManager robotManager;
     
     #region Unity Lifecycle
     
     private void Start()
     {
+        // RobotManager'ı bul
+        robotManager = FindFirstObjectByType<RobotManager>();
+        
         // Panel'i başlangıçta kapat
         if (inventoryPanel != null)
         {
@@ -60,6 +64,13 @@ public class InventoryController : MonoBehaviour
         }
         else
         {
+            // Focus mode aktifse envanter açılamaz
+            if (robotManager != null && robotManager.GetFocusModeActive())
+            {
+                Debug.Log("❌ Cannot open inventory - Focus mode is active!");
+                return;
+            }
+            
             OpenInventory();
         }
     }
@@ -71,13 +82,16 @@ public class InventoryController : MonoBehaviour
             inventoryPanel.SetActive(true);
             isInventoryOpen = true;
             
+            // Oyunu dondur
+            Time.timeScale = 0f;
+            
             // Envanteri güncelle
             if (chipInventoryUI != null)
             {
                 chipInventoryUI.RefreshInventory();
             }
             
-            Debug.Log("🔧 Inventory opened");
+            Debug.Log("🔧 Inventory opened - Game paused");
         }
     }
     
@@ -87,7 +101,11 @@ public class InventoryController : MonoBehaviour
         {
             inventoryPanel.SetActive(false);
             isInventoryOpen = false;
-            Debug.Log("🔧 Inventory closed");
+            
+            // Oyunu devam ettir
+            Time.timeScale = 1f;
+            
+            Debug.Log("🔧 Inventory closed - Game resumed");
         }
     }
     
@@ -105,6 +123,13 @@ public class InventoryController : MonoBehaviour
     /// </summary>
     public void OpenInventoryProgrammatically()
     {
+        // Focus mode aktifse envanter açılamaz
+        if (robotManager != null && robotManager.GetFocusModeActive())
+        {
+            Debug.Log("❌ Cannot open inventory programmatically - Focus mode is active!");
+            return;
+        }
+        
         OpenInventory();
     }
     

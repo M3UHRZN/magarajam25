@@ -218,24 +218,34 @@ public class ChipSystem : MonoBehaviour
     
     #region Chip Effects
     
-    private void ApplyChipEffects(ChipData chip, bool apply)
+    public void ApplyChipEffects(ChipData chip, bool apply)
     {
+        Debug.Log($"🔧 ApplyChipEffects called for chip: {chip.chipName}, Type: {chip.chipType}, Apply: {apply}");
+        
         switch (chip.chipType)
         {
             case ChipType.DoubleJump:
+                Debug.Log($"🔧 Applying DoubleJump effect");
                 ApplyDoubleJumpEffect(chip, apply);
                 break;
-            case ChipType.SpeedBoost:
-                ApplySpeedBoostEffect(chip, apply);
+            case ChipType.GunEnhancement:
+                Debug.Log($"🔧 Applying GunEnhancement effect");
+                ApplyGunEnhancementEffect(chip, apply);
                 break;
-            case ChipType.HealthBoost:
-                ApplyHealthBoostEffect(chip, apply);
+            case ChipType.RobotJumpBoost:
+                Debug.Log($"🔧 Applying RobotJumpBoost effect");
+                ApplyRobotJumpBoostEffect(chip, apply);
                 break;
-            case ChipType.RobotCount:
-                ApplyRobotCountEffect(chip, apply);
+            case ChipType.RobotSpeedBoost:
+                Debug.Log($"🔧 Applying RobotSpeedBoost effect");
+                ApplyRobotSpeedBoostEffect(chip, apply);
                 break;
-            case ChipType.PlatformActivation:
-                ApplyPlatformActivationEffect(chip, apply);
+            case ChipType.AccessiblePlatform:
+                Debug.Log($"🔧 Applying AccessiblePlatform effect");
+                ApplyAccessiblePlatformEffect(chip, apply);
+                break;
+            default:
+                Debug.LogWarning($"⚠️ Unknown chip type: {chip.chipType}");
                 break;
         }
     }
@@ -256,60 +266,94 @@ public class ChipSystem : MonoBehaviour
         }
     }
     
-    private void ApplySpeedBoostEffect(ChipData chip, bool apply)
+    private void ApplyGunEnhancementEffect(ChipData chip, bool apply)
     {
-        if (playerController == null) return;
+        GunController gunController = FindFirstObjectByType<GunController>();
+        if (gunController == null) return;
         
         if (apply)
         {
-            // Speed boost effect'i burada uygulanacak
-            Debug.Log($"🔧 Speed Boost chip applied! Multiplier: {chip.speedMultiplier}x");
+            // Gun force ve range'i artır
+            float originalPushForce = gunController.pushForce;
+            float originalPullForce = gunController.pullForce;
+            float originalRange = gunController.gunRange;
+            float originalEffectRadius = gunController.effectRadius;
+            
+            // Multiplier'ları uygula
+            gunController.SetPushForce(originalPushForce * chip.forceMultiplier);
+            gunController.SetPullForce(originalPullForce * chip.forceMultiplier);
+            gunController.SetGunRange(originalRange * chip.rangeMultiplier);
+            gunController.SetEffectRadius(originalEffectRadius * chip.rangeMultiplier);
+            
+            Debug.Log($"🔧 Gun Enhancement chip applied! Force: {chip.forceMultiplier}x, Range: {chip.rangeMultiplier}x");
         }
         else
         {
-            Debug.Log($"🔧 Speed Boost chip removed!");
+            // Orijinal değerlere geri döndür
+            gunController.SetPushForce(gunController.pushForce / chip.forceMultiplier);
+            gunController.SetPullForce(gunController.pullForce / chip.forceMultiplier);
+            gunController.SetGunRange(gunController.gunRange / chip.rangeMultiplier);
+            gunController.SetEffectRadius(gunController.effectRadius / chip.rangeMultiplier);
+            
+            Debug.Log($"🔧 Gun Enhancement chip removed!");
         }
     }
     
-    private void ApplyHealthBoostEffect(ChipData chip, bool apply)
+    private void ApplyRobotJumpBoostEffect(ChipData chip, bool apply)
     {
-        if (apply)
-        {
-            // Health boost effect'i burada uygulanacak
-            Debug.Log($"🔧 Health Boost chip applied! Increase: +{chip.healthIncrease}");
-        }
-        else
-        {
-            Debug.Log($"🔧 Health Boost chip removed!");
-        }
-    }
-    
-    private void ApplyRobotCountEffect(ChipData chip, bool apply)
-    {
-        if (robotManager == null) return;
+        // Tüm robotları bul ve kendi collider'larını kontrol et
+        var robots = FindObjectsByType<Robot>(FindObjectsSortMode.None);
         
-        if (apply)
+        foreach (var robot in robots)
         {
-            // Robot count effect'i burada uygulanacak
-            Debug.Log($"🔧 Robot Count chip applied! Additional: +{chip.additionalRobotCount}");
+            robot.SetJumpBoostEnabled(apply);
+            if (apply)
+            {
+                robot.SetJumpBoostSettings(chip.jumpForceMultiplier, chip.jumpColliderRadius);
+            }
         }
-        else
-        {
-            Debug.Log($"🔧 Robot Count chip removed!");
-        }
+        
+        Debug.Log($"🔧 Robot Jump Boost chip {(apply ? "applied" : "removed")} on {robots.Length} robots! Multiplier: {chip.jumpForceMultiplier}x");
     }
     
-    private void ApplyPlatformActivationEffect(ChipData chip, bool apply)
+    private void ApplyRobotSpeedBoostEffect(ChipData chip, bool apply)
     {
-        if (apply)
+        // Tüm robotları bul ve kendi collider'larını kontrol et
+        var robots = FindObjectsByType<Robot>(FindObjectsSortMode.None);
+        
+        foreach (var robot in robots)
         {
-            // Platform activation effect'i burada uygulanacak
-            Debug.Log($"🔧 Platform Activation chip applied! Range: {chip.platformActivationRange}m");
+            robot.SetSpeedBoostEnabled(apply);
+            if (apply)
+            {
+                robot.SetSpeedBoostSettings(chip.speedMultiplier, chip.speedColliderRadius);
+            }
         }
-        else
+        
+        Debug.Log($"🔧 Robot Speed Boost chip {(apply ? "applied" : "removed")} on {robots.Length} robots! Multiplier: {chip.speedMultiplier}x");
+    }
+    
+    private void ApplyAccessiblePlatformEffect(ChipData chip, bool apply)
+    {
+        Debug.Log($"🔧 ApplyAccessiblePlatformEffect called: apply={apply}");
+        
+        // Tüm AccessiblePlatform objelerini bul ve aktif/pasif yap
+        var platforms = FindObjectsByType<AccessiblePlatform>(FindObjectsSortMode.None);
+        
+        Debug.Log($"🔧 Found {platforms.Length} AccessiblePlatform objects in scene");
+        
+        foreach (var platform in platforms)
         {
-            Debug.Log($"🔧 Platform Activation chip removed!");
+            Debug.Log($"🔧 Processing platform: {platform.name}");
+            platform.SetEnabled(apply);
+            if (apply)
+            {
+                platform.SetSettings(chip.platformOpenTime, chip.platformCloseDelay, chip.requiredRobotCount);
+                Debug.Log($"🔧 Settings applied to {platform.name}");
+            }
         }
+        
+        Debug.Log($"🔧 Accessible Platform chip {(apply ? "applied" : "removed")} on {platforms.Length} platforms! Open Time: {chip.platformOpenTime}s, Required Robots: {chip.requiredRobotCount}");
     }
     
     #endregion
@@ -355,21 +399,21 @@ public class ChipSystem : MonoBehaviour
         availableChips.Add(CreateChip("Double Jump", ChipType.DoubleJump, 2, 
             "Allows the player to jump twice in the air."));
         
-        // Speed Boost Chip
-        availableChips.Add(CreateChip("Speed Boost", ChipType.SpeedBoost, 4, 
-            "Increases player movement speed."));
+        // Gun Enhancement Chip
+        availableChips.Add(CreateChip("Gun Enhancement", ChipType.GunEnhancement, 3, 
+            "Doubles gun push/pull force and range."));
         
-        // Health Boost Chip
-        availableChips.Add(CreateChip("Health Boost", ChipType.HealthBoost, 3, 
-            "Increases player health."));
+        // Robot Jump Boost Chip
+        availableChips.Add(CreateChip("Robot Jump Boost", ChipType.RobotJumpBoost, 4, 
+            "Doubles jump force when near robots."));
         
-        // Robot Count Chip
-        availableChips.Add(CreateChip("Extra Robot", ChipType.RobotCount, 2, 
-            "Allows collecting one additional robot."));
+        // Robot Speed Boost Chip
+        availableChips.Add(CreateChip("Robot Speed Boost", ChipType.RobotSpeedBoost, 4, 
+            "Doubles movement speed when near robots."));
         
-        // Platform Activation Chip
-        availableChips.Add(CreateChip("Remote Platform", ChipType.PlatformActivation, 4, 
-            "Allows activating platforms from a distance."));
+        // Accessible Platform Chip
+        availableChips.Add(CreateChip("Robot Accesible", ChipType.AccessiblePlatform, 2, 
+            "Opens platforms when robots are nearby. Requires 2 robots to activate."));
     }
     
     private ChipData CreateChip(string name, ChipType type, int requiredRobots, string description)
@@ -379,6 +423,27 @@ public class ChipSystem : MonoBehaviour
         chip.chipType = type;
         chip.requiredRobots = requiredRobots;
         chip.description = description;
+        
+        // Set default icon based on chip type
+        switch (type)
+        {
+            case ChipType.DoubleJump:
+                chip.icon = chip.doubleJumpIcon; // Use the specific icon field
+                break;
+            case ChipType.GunEnhancement:
+                chip.icon = chip.gunEnhancementIcon;
+                break;
+            case ChipType.RobotJumpBoost:
+                chip.icon = chip.robotJumpBoostIcon;
+                break;
+            case ChipType.RobotSpeedBoost:
+                chip.icon = chip.robotSpeedBoostIcon;
+                break;
+            case ChipType.AccessiblePlatform:
+                chip.icon = chip.accessiblePlatformIcon;
+                break;
+        }
+        
         return chip;
     }
     

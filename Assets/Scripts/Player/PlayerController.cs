@@ -9,13 +9,13 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement Settings")]
-    [SerializeField] private float moveSpeed = 8f;
+    [SerializeField] public float moveSpeed = 8f; // Made public for Robot Speed Boost access
     [SerializeField] private float acceleration = 50f;
     [SerializeField] private float deceleration = 50f;
     [SerializeField] private float airControl = 0.7f;
     
     [Header("Jump Settings")]
-    [SerializeField] private float jumpForce = 15f;
+    [SerializeField] public float jumpForce = 15f; // Made public for Robot Jump Boost access
     [SerializeField] private float fallMultiplier = 2.5f;
     [SerializeField] private float lowJumpMultiplier = 2f;
     
@@ -28,6 +28,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer spriteRenderer;
     
+    [Header("Death & Restart")]
+    [SerializeField] private GameObject restartUI;
+    
+    [Header("Animation Settings")]
+    [SerializeField] private float shootCooldownDuration = 0.6f; // Shoot cooldown süresi
+    
     // Components
     private Rigidbody2D rb;
     private Collider2D col;
@@ -39,6 +45,7 @@ public class PlayerController : MonoBehaviour
     private InputAction robotFocusAction;
     private InputAction robotGoAction;
     private InputAction robotBackAction;
+    private InputAction robotUpAction;
     private InputAction robotRespawnAction;
     private InputAction gunPushAction;
     private InputAction gunPullAction;
@@ -74,10 +81,22 @@ public class PlayerController : MonoBehaviour
     private GunController gunController;
     private ChipSystem chipSystem;
     
-    // Input cooldowns to prevent double triggering
-    private float lastFocusToggleTime = 0f;
-    private const float FOCUS_TOGGLE_COOLDOWN = 0.5f; // Increased cooldown
-    private bool focusToggleInProgress = false; // Prevent multiple simultaneous toggles
+    // Animation Hash IDs
+    private static readonly int RobotGoHash = Animator.StringToHash("RobotGo");
+    private static readonly int RobotBackHash = Animator.StringToHash("RobotBack");
+    private static readonly int ShootGunHash = Animator.StringToHash("Shoot");
+    
+    // Input cooldowns to prevent double triggering (Focus mode now works like inventory - no cooldown needed)
+    
+    // Animation timers
+    private float robotGoTimer = 0f;
+    private float robotBackTimer = 0f;
+    private float shootTimer = 0f;
+    private const float ROBOT_ANIMATION_DURATION = 1f; // Robot animasyon süresi
+    private const float SHOOT_ANIMATION_DURATION = 0.5f; // Shoot animasyon süresi
+    
+    // Shoot cooldown to prevent double triggering
+    private float shootCooldownTimer = 0f;
     
     // Events
     public System.Action<PlayerState> OnStateChanged;
@@ -131,6 +150,7 @@ public class PlayerController : MonoBehaviour
         CheckGrounded();
         UpdateMovement();
         UpdateState();
+        UpdateAnimationTimers();
         UpdateAnimator();
     }
     
@@ -176,6 +196,7 @@ public class PlayerController : MonoBehaviour
         robotFocusAction = actionMap.FindAction("RobotFocus");
         robotGoAction = actionMap.FindAction("RobotGo");
         robotBackAction = actionMap.FindAction("RobotBack");
+        robotUpAction = actionMap.FindAction("RobotUp");
         robotRespawnAction = actionMap.FindAction("RobotRespawn");
         gunPushAction = actionMap.FindAction("GunPush");
         gunPullAction = actionMap.FindAction("GunPull");
@@ -198,6 +219,9 @@ public class PlayerController : MonoBehaviour
         if (robotBackAction != null)
             robotBackAction.performed += OnRobotBackPressed;
             
+        if (robotUpAction != null)
+            robotUpAction.performed += OnRobotUpPressed;
+            
             
         if (robotRespawnAction != null)
             robotRespawnAction.performed += OnRobotRespawnPressed;
@@ -216,6 +240,7 @@ public class PlayerController : MonoBehaviour
         robotFocusAction?.Enable();
         robotGoAction?.Enable();
         robotBackAction?.Enable();
+        robotUpAction?.Enable();
         robotRespawnAction?.Enable();
         gunPushAction?.Enable();
         gunPullAction?.Enable();
@@ -228,9 +253,59 @@ public class PlayerController : MonoBehaviour
         robotFocusAction?.Disable();
         robotGoAction?.Disable();
         robotBackAction?.Disable();
+        robotUpAction?.Disable();
         robotRespawnAction?.Disable();
         gunPushAction?.Disable();
         gunPullAction?.Disable();
+    }
+    
+    #endregion
+    
+    #region Animation Timers
+    
+    /// <summary>
+    /// Animasyon timer'larını güncelle ve otomatik geri dönüşleri yönet
+    /// </summary>
+    private void UpdateAnimationTimers()
+    {
+        // Robot Go animasyonu timer'ı
+        if (currentState == PlayerState.RobotGo)
+        {
+            robotGoTimer += Time.deltaTime;
+            if (robotGoTimer >= ROBOT_ANIMATION_DURATION)
+            {
+                robotGoTimer = 0f;
+                SetState(PlayerState.Idle);
+            }
+        }
+        
+        // Robot Back animasyonu timer'ı
+        if (currentState == PlayerState.RobotBack)
+        {
+            robotBackTimer += Time.deltaTime;
+            if (robotBackTimer >= ROBOT_ANIMATION_DURATION)
+            {
+                robotBackTimer = 0f;
+                SetState(PlayerState.Idle);
+            }
+        }
+        
+        // Shoot animasyonu timer'ı
+        if (currentState == PlayerState.ShootGun)
+        {
+            shootTimer += Time.deltaTime;
+            if (shootTimer >= SHOOT_ANIMATION_DURATION)
+            {
+                shootTimer = 0f;
+                SetState(PlayerState.Idle);
+            }
+        }
+        
+        // Shoot cooldown timer'ı (animasyon bitse de cooldown devam eder)
+        if (shootCooldownTimer > 0f)
+        {
+            shootCooldownTimer -= Time.deltaTime;
+        }
     }
     
     #endregion
@@ -273,71 +348,61 @@ public class PlayerController : MonoBehaviour
     
     private void OnRobotFocusPressed(InputAction.CallbackContext context)
     {
-        // Prevent multiple simultaneous toggles
-        if (focusToggleInProgress)
+        // Ensure RobotManager is available
+        if (robotManager == null)
         {
-            Debug.Log($"🚫 Focus toggle blocked - already in progress!");
-            return;
-        }
-        
-        // Prevent double triggering with cooldown
-        float currentTime = Time.time;
-        if (currentTime - lastFocusToggleTime < FOCUS_TOGGLE_COOLDOWN)
-        {
-            Debug.Log($"🚫 Focus toggle blocked - too soon! Time since last: {currentTime - lastFocusToggleTime:F3}s");
-            return;
-        }
-        
-        // Set flag to prevent multiple simultaneous calls
-        focusToggleInProgress = true;
-        lastFocusToggleTime = currentTime;
-        
-        if (robotManager != null)
-        {
-            // Toggle focus mode
-            bool currentFocus = robotManager.GetFocusModeActive();
-            Debug.Log($"🎯 Focus mode toggle: {currentFocus} → {!currentFocus}");
-            robotManager.SetFocusMode(!currentFocus);
-        }
-        else
-        {
-            // RobotManager'ı tekrar bulmaya çalış
             robotManager = FindFirstObjectByType<RobotManager>();
             if (robotManager == null)
             {
-                Debug.LogError("❌ RobotManager is NULL in OnRobotFocusPressed! Make sure RobotManager exists in scene!");
+                Debug.LogError("❌ RobotManager not found! Make sure RobotManager exists in scene!");
                 return;
-            }
-            else
-            {
-                Debug.Log("✅ RobotManager found on retry!");
-                // Toggle focus mode
-                bool currentFocus = robotManager.GetFocusModeActive();
-                Debug.Log($"🎯 Focus mode toggle: {currentFocus} → {!currentFocus}");
-                robotManager.SetFocusMode(!currentFocus);
             }
         }
         
-        // Reset flag after a short delay - check if object still exists
-        if (this != null && gameObject != null)
+        // Envanter açıksa focus mode açılamaz
+        InventoryController inventoryController = FindFirstObjectByType<InventoryController>();
+        if (inventoryController != null && inventoryController.IsInventoryOpen)
         {
-            StartCoroutine(ResetFocusToggleFlag());
+            Debug.Log("❌ Cannot open focus mode - Inventory is open!");
+            return;
+        }
+        
+        // Focus mode açık mı kontrol et
+        bool currentFocus = robotManager.GetFocusModeActive();
+        
+        if (currentFocus)
+        {
+            // Focus mode açık - kapat
+            CloseFocusMode();
         }
         else
         {
-            // If object is destroyed, reset flag immediately
-            focusToggleInProgress = false;
+            // Focus mode kapalı - aç
+            OpenFocusMode();
         }
     }
     
-    private System.Collections.IEnumerator ResetFocusToggleFlag()
+    /// <summary>
+    /// Focus mode'u aç
+    /// </summary>
+    private void OpenFocusMode()
     {
-        yield return new WaitForSeconds(0.1f);
-        
-        // Check if object still exists before resetting flag
-        if (this != null && gameObject != null)
+        if (robotManager != null)
         {
-            focusToggleInProgress = false;
+            robotManager.SetFocusMode(true);
+            Debug.Log("🎯 Focus mode opened");
+        }
+    }
+    
+    /// <summary>
+    /// Focus mode'u kapat
+    /// </summary>
+    private void CloseFocusMode()
+    {
+        if (robotManager != null)
+        {
+            robotManager.SetFocusMode(false);
+            Debug.Log("🎯 Focus mode closed");
         }
     }
     
@@ -346,7 +411,9 @@ public class PlayerController : MonoBehaviour
         if (robotManager != null)
         {
             robotManager.SendRobotsForward();
+            robotGoTimer = 0f; // Timer'ı sıfırla
             SetState(PlayerState.RobotGo);
+            Debug.Log("🎬 Robot Go animation triggered");
         }
     }
     
@@ -354,6 +421,8 @@ public class PlayerController : MonoBehaviour
     {
         if (robotManager != null)
         {
+            robotBackTimer = 0f; // Timer'ı sıfırla
+            
             // Check if robots are deployed
             if (robotManager.GetDeployedRobotCount() > 0)
             {
@@ -363,7 +432,18 @@ public class PlayerController : MonoBehaviour
             {
                 robotManager.CallRobotsBack();
             }
+            
             SetState(PlayerState.RobotBack);
+            Debug.Log("🎬 Robot Back animation triggered");
+        }
+    }
+    
+    private void OnRobotUpPressed(InputAction.CallbackContext context)
+    {
+        if (robotManager != null)
+        {
+            robotManager.SendRobotsUp();
+            SetState(PlayerState.RobotGo); // Use same state for visual feedback
         }
     }
     
@@ -393,19 +473,39 @@ public class PlayerController : MonoBehaviour
     
     private void OnGunPushPressed(InputAction.CallbackContext context)
     {
-        if (gunController != null)
-        {
-            gunController.FirePush();
-            SetState(PlayerState.ShootGun);
-        }
+        HandleShoot("Push");
     }
     
     private void OnGunPullPressed(InputAction.CallbackContext context)
     {
+        HandleShoot("Pull");
+    }
+    
+    /// <summary>
+    /// Tek bir shoot handler - double triggering'i önler
+    /// </summary>
+    private void HandleShoot(string shootType)
+    {
+        // Shoot cooldown kontrolü
+        if (shootCooldownTimer > 0f)
+        {
+            Debug.Log($"🚫 Shoot on cooldown ({shootCooldownTimer:F2}s remaining), ignoring {shootType} input");
+            return;
+        }
+        
         if (gunController != null)
         {
-            gunController.FirePull();
+            // Gun controller'ı tetikle
+            if (shootType == "Push")
+                gunController.FirePush();
+            else
+                gunController.FirePull();
+                
+            // Animasyon sistemini tetikle
+            shootTimer = 0f; // Timer'ı sıfırla
+            shootCooldownTimer = shootCooldownDuration; // Cooldown başlat
             SetState(PlayerState.ShootGun);
+            Debug.Log($"🎬 Shoot animation triggered ({shootType}) - Cooldown: {shootCooldownDuration}s");
         }
     }
     
@@ -595,6 +695,23 @@ public class PlayerController : MonoBehaviour
         animator.SetBool("IsRunning", currentState == PlayerState.Run);
         animator.SetBool("IsJumping", currentState == PlayerState.Jump);
         animator.SetBool("IsFalling", currentState == PlayerState.Fall);
+        animator.SetBool("IsRobotGo", currentState == PlayerState.RobotGo);
+        animator.SetBool("IsRobotBack", currentState == PlayerState.RobotBack);
+        animator.SetBool("IsShooting", currentState == PlayerState.ShootGun);
+        
+        // Animasyon trigger'ları
+        switch (currentState)
+        {
+            case PlayerState.RobotGo:
+                animator.SetTrigger("RobotGo");
+                break;
+            case PlayerState.RobotBack:
+                animator.SetTrigger("RobotBack");
+                break;
+            case PlayerState.ShootGun:
+                animator.SetTrigger("Shoot");
+                break;
+        }
     }
     
     #endregion
@@ -644,6 +761,44 @@ public class PlayerController : MonoBehaviour
     public bool IsMovementEnabled()
     {
         return movementEnabled;
+    }
+    
+    /// <summary>
+    /// Restart UI'ını göster
+    /// </summary>
+    public void ShowRestartUI()
+    {
+        if (restartUI != null)
+        {
+            restartUI.SetActive(true);
+            Debug.Log("💀 Restart UI shown - Press R to restart");
+        }
+        else
+        {
+            Debug.LogError("❌ Restart UI GameObject not assigned!");
+            // Fallback: Direkt scene restart
+            RestartScene();
+        }
+    }
+    
+    /// <summary>
+    /// Restart UI'ını gizle
+    /// </summary>
+    public void HideRestartUI()
+    {
+        if (restartUI != null)
+        {
+            restartUI.SetActive(false);
+        }
+    }
+    
+    /// <summary>
+    /// Scene'i yeniden başlat (UI Button'dan çağrılabilir)
+    /// </summary>
+    public void RestartScene()
+    {
+        Debug.Log("🔄 Restarting scene...");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
     
     #endregion

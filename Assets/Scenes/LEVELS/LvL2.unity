@@ -138,7 +138,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1111546833653367069, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -1.13
       objectReference: {fileID: 0}
     - target: {fileID: 1111546833653367069, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -172,21 +172,37 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1708547311709627800, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
+      propertyPath: Target.TrackingTarget
+      value: 
+      objectReference: {fileID: 1682468570}
     - target: {fileID: 5256481532342411376, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.32
+      value: 0.06
       objectReference: {fileID: 0}
     - target: {fileID: 5256481532342411376, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.0607996
+      value: 3.1892004
       objectReference: {fileID: 0}
     - target: {fileID: 5256481532342411376, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10
+      value: -20
       objectReference: {fileID: 0}
     - target: {fileID: 5769670636109917153, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_Name
       value: Main Cameras
+      objectReference: {fileID: 0}
+    - target: {fileID: 8049558979781827594, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 8049558979781827594, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.1892004
+      objectReference: {fileID: 0}
+    - target: {fileID: 8049558979781827594, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -20
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14607,6 +14623,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fa646e40b9137942ac3cf577b5a5192, type: 3}
+--- !u!4 &1682468570 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1976554931690191154, guid: 9fa646e40b9137942ac3cf577b5a5192, type: 3}
+  m_PrefabInstance: {fileID: 1682468569}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2079889375
 PrefabInstance:
   m_ObjectHideFlags: 0

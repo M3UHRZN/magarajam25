@@ -152,7 +152,7 @@ MonoBehaviour:
   useAutoNextLevel: 1
   playerLayerMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 64
   requireAllRobots: 0
   requiredRobotCount: 0
   showCompletionUI: 1

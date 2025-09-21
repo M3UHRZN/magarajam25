@@ -14,6 +14,11 @@ public class InventoryController : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private KeyCode inventoryKey = KeyCode.I;
     
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip inventoryOpenSound;
+    [SerializeField] private AudioClip inventoryCloseSound;
+    
     private bool isInventoryOpen = false;
     private RobotManager robotManager;
     
@@ -23,6 +28,21 @@ public class InventoryController : MonoBehaviour
     {
         // RobotManager'ı bul
         robotManager = FindFirstObjectByType<RobotManager>();
+        
+        // AudioSource'u bul
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                // Player'ın AudioSource'unu kullan
+                PlayerController playerController = FindFirstObjectByType<PlayerController>();
+                if (playerController != null)
+                {
+                    audioSource = playerController.GetComponent<AudioSource>();
+                }
+            }
+        }
         
         // Panel'i başlangıçta kapat
         if (inventoryPanel != null)
@@ -64,12 +84,7 @@ public class InventoryController : MonoBehaviour
         }
         else
         {
-            // Focus mode aktifse envanter açılamaz
-            if (robotManager != null && robotManager.GetFocusModeActive())
-            {
-                Debug.Log("❌ Cannot open inventory - Focus mode is active!");
-                return;
-            }
+            // Focus mode artık yok, bu kontrol kaldırıldı
             
             OpenInventory();
         }
@@ -91,6 +106,9 @@ public class InventoryController : MonoBehaviour
                 chipInventoryUI.RefreshInventory();
             }
             
+            // Açılış sesi çal
+            PlayInventorySound(inventoryOpenSound);
+            
             Debug.Log("🔧 Inventory opened - Game paused");
         }
     }
@@ -105,7 +123,25 @@ public class InventoryController : MonoBehaviour
             // Oyunu devam ettir
             Time.timeScale = 1f;
             
+            // Kapanış sesi çal
+            PlayInventorySound(inventoryCloseSound);
+            
             Debug.Log("🔧 Inventory closed - Game resumed");
+        }
+    }
+    
+    #endregion
+    
+    #region Audio
+    
+    /// <summary>
+    /// Envanter sesini çal
+    /// </summary>
+    private void PlayInventorySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
         }
     }
     
@@ -123,12 +159,7 @@ public class InventoryController : MonoBehaviour
     /// </summary>
     public void OpenInventoryProgrammatically()
     {
-        // Focus mode aktifse envanter açılamaz
-        if (robotManager != null && robotManager.GetFocusModeActive())
-        {
-            Debug.Log("❌ Cannot open inventory programmatically - Focus mode is active!");
-            return;
-        }
+        // Focus mode artık yok, bu kontrol kaldırıldı
         
         OpenInventory();
     }

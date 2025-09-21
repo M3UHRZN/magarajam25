@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ce356aca8d83f46af941d35f18a0c0, type: 3}
+  m_Name: asdad
+  m_EditorClassIdentifier: 
+  dialogueName: "ilk tan\u0131\u015Fma"
+  dialogueID: 1
+  dialogueLines:
+  - speaker: 0
+    text: "Oyun bitirmedi\u011Fimiz i\xE7in kusurumuza bakmay\u0131n :("
+    voiceClip: {fileID: 0}
+    volume: 1
+    displayDuration: 3
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 0
+    text: '3 level ekledik bu levelde '
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 2
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "Oyun i\xE7indeki eklenen b\xFCt\xFCn mekanikleri g\xF6r\xFCceksiniz"
+    voiceClip: {fileID: 8300000, guid: bb0dfe31637aab54eb1a265cdc5ea7b5, type: 3}
+    volume: 1
+    displayDuration: 4
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 0
+    text: "Sd kartlar haf\u0131za kartlar\u0131 an\u0131lar g\xF6r\xFCyoruz orada
+      \r"
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 1.5
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "Robotlar\u0131 al\u0131p I tu\u015Funa basarsan\u0131z envanterinize ka\xE7
+      robot gelid\u011Fini g\xF6rebilirisniz\r"
+    voiceClip: {fileID: 8300000, guid: 8eb91bf198cc8b844b7c7130c50ac76b, type: 3}
+    volume: 1
+    displayDuration: 6
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 0
+    text: "E tu\u015Fu ile de chipleri alabilirsiniz\r"
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 4
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "Bu chipler 2 robotta bir slotu a\xE7\u0131l\u0131yor ve \xF6zelli\u011Fi
+      s\xFCr\xFCkleyip b\u0131rak\u0131rsan\u0131z \xF6zelli\u011Fi alm\u0131\u015F
+      oluyosunuz"
+    voiceClip: {fileID: 8300000, guid: 648ec59ed8b1e3247bfb128c008b3bef, type: 3}
+    volume: 1
+    displayDuration: 7
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "Robotlar\u0131 da Z tu\u015Fu ile \xE7a\u011F\u0131r\u0131p y\xF6nlendirebilirsiniz"
+    voiceClip: {fileID: 8300000, guid: 648ec59ed8b1e3247bfb128c008b3bef, type: 3}
+    volume: 1
+    displayDuration: 9
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "R tu\u015Fu ile de geri \xE7ekebilirsiniz"
+    voiceClip: {fileID: 8300000, guid: 91ab3b46d6c18094488e4bf5f47b5318, type: 3}
+    volume: 1
+    displayDuration: 8
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 0
+    text: "\u0130lerdeki traplerde robotlara ba\u011Fl\u0131 enable yada disable
+      oluyor "
+    voiceClip: {fileID: 0}
+    volume: 0
+    displayDuration: 7
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  - speaker: 1
+    text: "\u015Eimdilik bu kadar 3 b\xF6l\xFCm\xFCn keyfini \xE7\u0131kar\u0131n
+      yeti\u015Ftiremedi\u011Fimiz i\xE7in de \xE7ok \xFCzg\xFCn\xFCz :("
+    voiceClip: {fileID: 8300000, guid: ac0f921157e57c747be38cfd8d8fceda, type: 3}
+    volume: 1
+    displayDuration: 6
+    useTypewriterEffect: 1
+    balloonPosition: 0
+  playOnlyOnce: 1
+  destroyAfterPlay: 0

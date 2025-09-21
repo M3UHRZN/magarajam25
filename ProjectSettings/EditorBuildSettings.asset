@@ -17,13 +17,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LEVELS/LvL3.unity
     guid: 7b2e183b848339040a433358d8ff30f2
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/LEVELS/LvL4.unity
     guid: 4994a80db69407a40a3ef708381e26bc
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/LEVELS/LvL5.unity
     guid: 66b2aaf0c63d08b4c8a0adf99c137c5b
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/LEVELS/LvL6.unity
     guid: 62867a287264fa048aed032436a36519
   m_configObjects:

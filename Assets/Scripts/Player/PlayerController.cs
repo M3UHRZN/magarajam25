@@ -34,6 +34,11 @@ public class PlayerController : MonoBehaviour
     [Header("Animation Settings")]
     [SerializeField] private float shootCooldownDuration = 0.6f; // Shoot cooldown süresi
     
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip walkSound;
+    [SerializeField] private float walkSoundInterval = 0.5f; // Yürüme sesi aralığı
+    
     // Components
     private Rigidbody2D rb;
     private Collider2D col;
@@ -42,7 +47,6 @@ public class PlayerController : MonoBehaviour
     private PlayerInput playerInput;
     private InputAction moveAction;
     private InputAction jumpAction;
-    private InputAction robotFocusAction;
     private InputAction robotGoAction;
     private InputAction robotBackAction;
     private InputAction robotUpAction;
@@ -98,6 +102,9 @@ public class PlayerController : MonoBehaviour
     // Shoot cooldown to prevent double triggering
     private float shootCooldownTimer = 0f;
     
+    // Walking sound
+    private float walkSoundTimer = 0f;
+    
     // Events
     public System.Action<PlayerState> OnStateChanged;
     
@@ -113,6 +120,7 @@ public class PlayerController : MonoBehaviour
         // Auto-assign if not set
         if (animator == null) animator = GetComponent<Animator>();
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
         
         // Setup ground check if not assigned
         if (groundCheckPoint == null)
@@ -193,7 +201,6 @@ public class PlayerController : MonoBehaviour
         
         moveAction = actionMap.FindAction("Move");
         jumpAction = actionMap.FindAction("Jump");
-        robotFocusAction = actionMap.FindAction("RobotFocus");
         robotGoAction = actionMap.FindAction("RobotGo");
         robotBackAction = actionMap.FindAction("RobotBack");
         robotUpAction = actionMap.FindAction("RobotUp");
@@ -210,8 +217,6 @@ public class PlayerController : MonoBehaviour
             jumpAction.canceled += OnJumpReleased;
         }
         
-        if (robotFocusAction != null)
-            robotFocusAction.performed += OnRobotFocusPressed;
             
         if (robotGoAction != null)
             robotGoAction.performed += OnRobotGoPressed;
@@ -231,13 +236,13 @@ public class PlayerController : MonoBehaviour
             
         if (gunPullAction != null)
             gunPullAction.performed += OnGunPullPressed;
+            
     }
     
     private void EnableInputActions()
     {
         moveAction?.Enable();
         jumpAction?.Enable();
-        robotFocusAction?.Enable();
         robotGoAction?.Enable();
         robotBackAction?.Enable();
         robotUpAction?.Enable();
@@ -250,7 +255,6 @@ public class PlayerController : MonoBehaviour
     {
         moveAction?.Disable();
         jumpAction?.Disable();
-        robotFocusAction?.Disable();
         robotGoAction?.Disable();
         robotBackAction?.Disable();
         robotUpAction?.Disable();
@@ -306,6 +310,12 @@ public class PlayerController : MonoBehaviour
         {
             shootCooldownTimer -= Time.deltaTime;
         }
+        
+        // Walking sound timer'ı
+        if (walkSoundTimer > 0f)
+        {
+            walkSoundTimer -= Time.deltaTime;
+        }
     }
     
     #endregion
@@ -346,65 +356,6 @@ public class PlayerController : MonoBehaviour
         jumpHeld = false;
     }
     
-    private void OnRobotFocusPressed(InputAction.CallbackContext context)
-    {
-        // Ensure RobotManager is available
-        if (robotManager == null)
-        {
-            robotManager = FindFirstObjectByType<RobotManager>();
-            if (robotManager == null)
-            {
-                Debug.LogError("❌ RobotManager not found! Make sure RobotManager exists in scene!");
-                return;
-            }
-        }
-        
-        // Envanter açıksa focus mode açılamaz
-        InventoryController inventoryController = FindFirstObjectByType<InventoryController>();
-        if (inventoryController != null && inventoryController.IsInventoryOpen)
-        {
-            Debug.Log("❌ Cannot open focus mode - Inventory is open!");
-            return;
-        }
-        
-        // Focus mode açık mı kontrol et
-        bool currentFocus = robotManager.GetFocusModeActive();
-        
-        if (currentFocus)
-        {
-            // Focus mode açık - kapat
-            CloseFocusMode();
-        }
-        else
-        {
-            // Focus mode kapalı - aç
-            OpenFocusMode();
-        }
-    }
-    
-    /// <summary>
-    /// Focus mode'u aç
-    /// </summary>
-    private void OpenFocusMode()
-    {
-        if (robotManager != null)
-        {
-            robotManager.SetFocusMode(true);
-            Debug.Log("🎯 Focus mode opened");
-        }
-    }
-    
-    /// <summary>
-    /// Focus mode'u kapat
-    /// </summary>
-    private void CloseFocusMode()
-    {
-        if (robotManager != null)
-        {
-            robotManager.SetFocusMode(false);
-            Debug.Log("🎯 Focus mode closed");
-        }
-    }
     
     private void OnRobotGoPressed(InputAction.CallbackContext context)
     {
@@ -480,6 +431,7 @@ public class PlayerController : MonoBehaviour
     {
         HandleShoot("Pull");
     }
+    
     
     /// <summary>
     /// Tek bir shoot handler - double triggering'i önler
@@ -631,6 +583,27 @@ public class PlayerController : MonoBehaviour
     
     #endregion
     
+    #region Audio
+    
+    /// <summary>
+    /// Yürüme sesini yönet
+    /// </summary>
+    private void HandleWalkingSound()
+    {
+        // Sadece yerdeyken ve hareket ederken ses çal
+        if (isGrounded && (currentState == PlayerState.Run || currentState == PlayerState.Idle) && walkSound != null && audioSource != null)
+        {
+            // Hareket input'u varsa ve timer bittiyse ses çal
+            if (Mathf.Abs(moveInput.x) > 0.1f && walkSoundTimer <= 0f)
+            {
+                audioSource.PlayOneShot(walkSound);
+                walkSoundTimer = walkSoundInterval;
+            }
+        }
+    }
+    
+    #endregion
+    
     #region State Management
     
     private void UpdateState()
@@ -641,6 +614,9 @@ public class PlayerController : MonoBehaviour
         {
             SetState(newState);
         }
+        
+        // Walking sound logic
+        HandleWalkingSound();
     }
     
     private PlayerState DetermineState()

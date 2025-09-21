@@ -15,6 +15,11 @@ public class KillCollider : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool showDebug = true;
     
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip playerDeathSound;
+    [SerializeField] private AudioClip robotDeathSound;
+    
     private void Start()
     {
         // Collider'ın trigger olmasını sağla
@@ -26,6 +31,21 @@ public class KillCollider : MonoBehaviour
         else
         {
             Debug.LogError($"❌ KillCollider {name}: No Collider2D found! Please add a Collider2D component.");
+        }
+        
+        // AudioSource'u bul
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                // Player'ın AudioSource'unu kullan
+                PlayerController playerController = FindFirstObjectByType<PlayerController>();
+                if (playerController != null)
+                {
+                    audioSource = playerController.GetComponent<AudioSource>();
+                }
+            }
         }
         
         Debug.Log($"💀 KillCollider {name} initialized - Player: {killPlayer}, Robots: {killRobots}");
@@ -86,8 +106,8 @@ public class KillCollider : MonoBehaviour
     {
         Debug.Log($"💀 Player killed by {name}!");
         
-        // Player'ı devre dışı bırak
-        player.SetActive(false);
+        // Player ölüm sesi çal (SetActive'den önce)
+        PlayDeathSound(playerDeathSound);
         
         // Restart UI'ı göster (PlayerController'dan çağır)
         PlayerController playerController = player.GetComponent<PlayerController>();
@@ -101,6 +121,9 @@ public class KillCollider : MonoBehaviour
             Debug.Log("⚠️ PlayerController not found, restarting scene directly...");
             RestartScene();
         }
+        
+        // Player'ı devre dışı bırak (ses çaldıktan sonra)
+        player.SetActive(false);
     }
     
     /// <summary>
@@ -117,6 +140,9 @@ public class KillCollider : MonoBehaviour
         
         Debug.Log($"💀 Robot {robot.name} killed by {name}!");
         
+        // Robot ölüm sesi çal
+        PlayDeathSound(robotDeathSound);
+        
         // Robot'u envanterden sil
         RobotManager robotManager = FindFirstObjectByType<RobotManager>();
         if (robotManager != null)
@@ -132,6 +158,16 @@ public class KillCollider : MonoBehaviour
         robot.SetActive(false);
     }
     
+    /// <summary>
+    /// Ölüm sesini çal
+    /// </summary>
+    private void PlayDeathSound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
+    }
     
     /// <summary>
     /// Scene'i yeniden başlat

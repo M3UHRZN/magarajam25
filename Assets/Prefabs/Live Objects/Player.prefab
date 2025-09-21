@@ -203,6 +203,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1976554931690191154}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3119856686893302003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2538969599967497921}
+  m_Layer: 6
+  m_Name: Gun Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2538969599967497921
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3119856686893302003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.65, y: 0.331, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1976554931690191154}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3647857378810703766
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,10 +431,9 @@ MonoBehaviour:
   - {fileID: 2371625154487384493}
   - {fileID: 4668980537324027946}
   - {fileID: 4695810908234891067}
-  focusCursor: {fileID: 0}
   walkableLayer:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 0
   playerCamera: {fileID: 0}
   walkableTilemap: {fileID: 0}
   obstacleLayer:
@@ -518,6 +548,7 @@ Transform:
   - {fileID: 6147206364914542955}
   - {fileID: 4966135741316014038}
   - {fileID: 434504205721583189}
+  - {fileID: 2538969599967497921}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &9015476560281292235
@@ -581,7 +612,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.023690104, y: 0.10265717}
+  m_Offset: {x: -0.023690104, y: 0.03615117}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -591,7 +622,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.63675165, y: 1.3474548}
+  m_Size: {x: 0.63675165, y: 1.2144427}
   m_EdgeRadius: 0
 --- !u!114 &8068205640451956073
 MonoBehaviour:
@@ -651,6 +682,9 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   restartUI: {fileID: 0}
   shootCooldownDuration: 0.6
+  audioSource: {fileID: 0}
+  walkSound: {fileID: 0}
+  walkSoundInterval: 0.1
   currentState: 0
 --- !u!114 &7922942225519256440
 MonoBehaviour:
@@ -668,6 +702,7 @@ MonoBehaviour:
   pushForce: 3
   pullForce: 10
   effectRadius: 5
+  gunPoint: {fileID: 2538969599967497921}
   originalGunRange: 0
   originalPushForce: 0
   originalPullForce: 0
@@ -684,10 +719,10 @@ MonoBehaviour:
   beamRenderer: {fileID: 0}
   pushEffect: {fileID: 0}
   pullEffect: {fileID: 0}
-  beamDuration: 0.3
+  beamDuration: 1.5
   audioSource: {fileID: 0}
-  pushSound: {fileID: 0}
-  pullSound: {fileID: 0}
+  pushSound: {fileID: 8300000, guid: 2a224959dae9a1e4583be6fce103ec64, type: 3}
+  pullSound: {fileID: 8300000, guid: 48bda7c92a7f0384d8a037f3977c14b8, type: 3}
 --- !u!114 &397034230561432276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -705,7 +740,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 2048
   collectionEffect: {fileID: 0}
-  collectionSound: {fileID: 0}
+  collectionSound: {fileID: 8300000, guid: 5920ff2b1beb7e941bb5f91a8de36800, type: 3}
   collectedChips: []
 --- !u!114 &452244002276429141
 MonoBehaviour:
@@ -723,6 +758,9 @@ MonoBehaviour:
   closeButton: {fileID: 0}
   chipInventoryUI: {fileID: 0}
   inventoryKey: 105
+  audioSource: {fileID: 0}
+  inventoryOpenSound: {fileID: 0}
+  inventoryCloseSound: {fileID: 0}
 --- !u!114 &3606146391768207838
 MonoBehaviour:
   m_ObjectHideFlags: 0

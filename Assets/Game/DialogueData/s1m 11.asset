@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4ce356aca8d83f46af941d35f18a0c0, type: 3}
   m_Name: s1m 11
   m_EditorClassIdentifier: 
-  dialogueName: 
+  dialogueName: joke11
   dialogueID: 3
   dialogueLines:
   - speaker: 1
@@ -31,3 +31,4 @@ MonoBehaviour:
     balloonPosition: 0
   playOnlyOnce: 1
   destroyAfterPlay: 0
+  pausePlayerMovement: 0

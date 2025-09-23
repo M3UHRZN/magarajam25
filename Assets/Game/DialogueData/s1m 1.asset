@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4ce356aca8d83f46af941d35f18a0c0, type: 3}
   m_Name: s1m 1
   m_EditorClassIdentifier: 
-  dialogueName: 
+  dialogueName: joke2
   dialogueID: 3
   dialogueLines:
   - speaker: 1
@@ -20,8 +20,9 @@ MonoBehaviour:
       ba\u015F\u0131 arkada\u015F buldum denk gelene bak\u2026"
     voiceClip: {fileID: 8300000, guid: 648ec59ed8b1e3247bfb128c008b3bef, type: 3}
     volume: 1
-    displayDuration: 8
+    displayDuration: 6
     useTypewriterEffect: 1
     balloonPosition: 0
-  playOnlyOnce: 1
-  destroyAfterPlay: 0
+  playOnlyOnce: 0
+  destroyAfterPlay: 1
+  pausePlayerMovement: 0

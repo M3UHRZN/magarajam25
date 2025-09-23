@@ -25,6 +25,10 @@ public class DialogueData : ScriptableObject
     [Tooltip("Diyalog tetiklendikten sonra obje yok edilsin mi?")]
     public bool destroyAfterPlay = false;
     
+    [Header("Player Control")]
+    [Tooltip("Diyalog sırasında oyuncu hareketi dursun mu? (hareket + zıplama)")]
+    public bool pausePlayerMovement = false;
+    
     #region Public Methods
     
     /// <summary>

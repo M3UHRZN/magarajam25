@@ -151049,12 +151049,24 @@ PrefabInstance:
       value: "Biti\u015F Kap\u0131s\u0131"
       objectReference: {fileID: 0}
     - target: {fileID: 9151220362565590375, guid: 64e5c0c8616be314287409902ee7c2ea, type: 3}
+      propertyPath: showLoadingUI
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9151220362565590375, guid: 64e5c0c8616be314287409902ee7c2ea, type: 3}
+      propertyPath: showCompletionUI
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9151220362565590375, guid: 64e5c0c8616be314287409902ee7c2ea, type: 3}
       propertyPath: currentLevelIndex
-      value: 3
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9151220362565590375, guid: 64e5c0c8616be314287409902ee7c2ea, type: 3}
       propertyPath: nextLevelSceneName
-      value: LvL4
+      value: StartMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 9151220362565590375, guid: 64e5c0c8616be314287409902ee7c2ea, type: 3}
+      propertyPath: delayBeforeNextLevel
+      value: 0.1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -207672,6 +207684,14 @@ PrefabInstance:
     - target: {fileID: 967735403393588986, guid: 12db4200ab9b918499c55bcdc2e47726, type: 3}
       propertyPath: m_Name
       value: ChatPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 3390643528768493702, guid: 12db4200ab9b918499c55bcdc2e47726, type: 3}
+      propertyPath: pausePlayerJump
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3390643528768493702, guid: 12db4200ab9b918499c55bcdc2e47726, type: 3}
+      propertyPath: pausePlayerMovement
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5667896938363617256, guid: 12db4200ab9b918499c55bcdc2e47726, type: 3}
       propertyPath: m_LocalPosition.x

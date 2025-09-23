@@ -350,7 +350,11 @@ public class PlayerController : MonoBehaviour
     // Input callbacks
     private void OnJumpPressed(InputAction.CallbackContext context)
     {
-        jumpPressed = true;
+        // Sadece movement aktifse zıplama input'unu işle
+        if (movementEnabled)
+        {
+            jumpPressed = true;
+        }
     }
     
     private void OnJumpReleased(InputAction.CallbackContext context)
@@ -778,6 +782,7 @@ public class PlayerController : MonoBehaviour
         
         Debug.Log($"🔧 PlayerController: Movement {(enabled ? "enabled" : "disabled")}");
     }
+    
     
     /// <summary>
     /// Hareket aktif mi?

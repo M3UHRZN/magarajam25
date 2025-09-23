@@ -17,7 +17,6 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private bool playTextSounds = true; // Metin geçiş sesleri çalınsın mı?
     
     [Header("Settings")]
-    [SerializeField] private bool pausePlayerMovement = false; // Diyalog sırasında oyuncu dursun mu?
     [SerializeField] private float dialogueSpacing = 1f; // Diyalog satırları arasındaki boşluk
     
     // Components
@@ -134,8 +133,8 @@ public class DialogueManager : MonoBehaviour
         currentTrigger = trigger;
         isDialogueActive = true;
         
-        // Player movement'ı durdur
-        if (pausePlayerMovement)
+        // Player movement'ı durdur (DialogueData'dan al)
+        if (dialogueData.pausePlayerMovement)
         {
             SetPlayerMovementEnabled(false);
         }
@@ -185,8 +184,8 @@ public class DialogueManager : MonoBehaviour
         // Ses efektlerini durdur
         StopDialogueAudio();
         
-        // Player movement'ı tekrar aktif et
-        if (pausePlayerMovement)
+        // Player movement'ı tekrar aktif et (DialogueData'dan al)
+        if (currentDialogue != null && currentDialogue.pausePlayerMovement)
         {
             SetPlayerMovementEnabled(true);
         }

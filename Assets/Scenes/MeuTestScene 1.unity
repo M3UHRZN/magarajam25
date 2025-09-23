@@ -3418,7 +3418,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5256481532342411376, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.08209145
+      value: -0.4411087
       objectReference: {fileID: 0}
     - target: {fileID: 5769670636109917153, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_Name
@@ -3430,7 +3430,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8049558979781827594, guid: 16deb55f21717f9459dd9674eb59428a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.08209145
+      value: -0.4411087
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5776,7 +5776,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  focusCursor: {fileID: 774192907}
   walkableLayer:
     serializedVersion: 2
     m_Bits: 256
@@ -6102,7 +6101,6 @@ MonoBehaviour:
   dialogueAudioSource: {fileID: 0}
   playVoiceClips: 1
   playTextSounds: 1
-  pausePlayerMovement: 0
   dialogueSpacing: 1.24
 --- !u!114 &1693120837
 MonoBehaviour:
@@ -8232,6 +8230,9 @@ MonoBehaviour:
   closeButton: {fileID: 0}
   chipInventoryUI: {fileID: 0}
   inventoryKey: 105
+  audioSource: {fileID: 0}
+  inventoryOpenSound: {fileID: 0}
+  inventoryCloseSound: {fileID: 0}
 --- !u!114 &255550500760512176
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8468,6 +8469,9 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   restartUI: {fileID: 0}
   shootCooldownDuration: 0.6
+  audioSource: {fileID: 0}
+  walkSound: {fileID: 0}
+  walkSoundInterval: 0.5
   currentState: 0
 --- !u!114 &3747824322801997242
 MonoBehaviour:
@@ -8694,6 +8698,18 @@ PrefabInstance:
     - target: {fileID: 6962955220130060785, guid: dadd9f605cce54340bf86b4ee7aa5487, type: 3}
       propertyPath: m_Name
       value: SohbetTrigger
+      objectReference: {fileID: 0}
+    - target: {fileID: 8760313982847310235, guid: dadd9f605cce54340bf86b4ee7aa5487, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8760313982847310235, guid: dadd9f605cce54340bf86b4ee7aa5487, type: 3}
+      propertyPath: triggerRadius
+      value: 1.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 8991713644968464942, guid: dadd9f605cce54340bf86b4ee7aa5487, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8941,7 +8957,6 @@ MonoBehaviour:
   - {fileID: 2801482887366573513}
   - {fileID: 5098888809075000398}
   - {fileID: 5126141396754283359}
-  focusCursor: {fileID: 0}
   walkableLayer:
     serializedVersion: 2
     m_Bits: 256
@@ -8966,6 +8981,7 @@ MonoBehaviour:
   pushForce: 3
   pullForce: 10
   effectRadius: 5
+  gunPoint: {fileID: 0}
   originalGunRange: 0
   originalPushForce: 0
   originalPullForce: 0
